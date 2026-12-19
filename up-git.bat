@@ -13,11 +13,23 @@ if errorlevel 1 (
 if not exist ".git" (
   echo [INFO] Khoi tao git lan dau...
   git init -b main
-  git remote add origin https://github.com/MinhbaoGDVN/nguyeenmcsmp.git
 )
 
 git remote get-url origin >nul 2>nul
-if errorlevel 1 git remote add origin https://github.com/MinhbaoGDVN/nguyeenmcsmp.git
+if errorlevel 1 (
+  git remote add origin https://github.com/MinhbaoGDVN/nguyeenmcsmp.git
+) else (
+  git remote set-url origin https://github.com/MinhbaoGDVN/nguyeenmcsmp.git
+)
+
+rem ---- Xoa cac file API cu (da gop vao api\auth.js, api\admin.js, api\appeal.js) ----
+echo [INFO] Don dep file API cu...
+if exist "api\admin" rd /s /q "api\admin"
+if exist "api\auth" rd /s /q "api\auth"
+if exist "api\my-appeals.js" del /q "api\my-appeals.js"
+if exist "api\appeal-status.js" del /q "api\appeal-status.js"
+if exist "api\appeal-message.js" del /q "api\appeal-message.js"
+git rm -r -q --cached --ignore-unmatch api/admin api/auth api/my-appeals.js api/appeal-status.js api/appeal-message.js >nul 2>nul
 
 if not exist ".gitignore" (
   > .gitignore echo node_modules/
