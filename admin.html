@@ -256,6 +256,7 @@ function renderDetail() {
         <div><span>ID / UUID</span><b>${esc(a.uid || "Không có")}</b></div>
         <div><span>Loại xử phạt</span><b>${esc(a.type)}</b></div>
         <div><span>Ngày bị xử phạt</span><b>${esc(a.date)}</b></div>
+        <div><span>Tài khoản</span><b>${esc(a.owner || "(đơn cũ)")}</b></div>
         <div><span>Liên hệ</span><b>${esc(a.contact)}</b></div>
         <div style="grid-column:1/-1"><span>Bằng chứng</span>${a.proof ? `<a class="link" href="${esc(a.proof)}" target="_blank" rel="noopener">Mở link bằng chứng</a>` : "<b>Không có</b>"}</div>
       </div>

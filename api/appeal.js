@@ -1,10 +1,14 @@
 import { kv } from "@vercel/kv";
-import { newToken, hashToken, cleanText } from "../lib/appeals.js";
+import { getSession } from "../lib/session.js";
+import { cleanText } from "../lib/appeals.js";
 
 const FIELDS = ["name", "uid", "type", "date", "reason", "proof", "contact"];
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+
+  const owner = await getSession(req);
+  if (!owner) return res.status(401).json({ error: "Vui lòng đăng nhập để gửi kháng cáo" });
 
   const body = req.body || {};
   const data = {};
@@ -15,19 +19,11 @@ export default async function handler(req, res) {
   }
 
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  const token = newToken();
-  const appeal = {
-    id,
-    ...data,
-    status: "pending",
-    note: "",
-    messages: [],
-    tokenHash: hashToken(token),
-    createdAt: new Date().toISOString(),
-  };
+  const appeal = { id, owner, ...data, status: "pending", note: "", messages: [], createdAt: new Date().toISOString() };
 
   await kv.set("appeal:" + id, appeal);
   await kv.zadd("appeals", { score: Date.now(), member: id });
+  await kv.zadd("user-appeals:" + owner, { score: Date.now(), member: id });
 
-  return res.status(200).json({ ok: true, id, token });
+  return res.status(200).json({ ok: true, id });
 }

@@ -213,20 +213,26 @@
   .copy-line { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--border); text-align: center; font-size: 0.85rem; }
 </style>
 <style>
-  .ap-page { padding: 28px 0 40px; }
-  .ap-top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
-  .ap-top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; }
-  .ap-top .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--text); font-family: "Space Grotesk", Inter, sans-serif; }
-  .ap-top .brand img { width: 34px; height: 34px; border-radius: 8px; }
-  .ap-top .brand span { color: var(--accent); }
-  .ap-top nav { display: flex; gap: 6px; }
-  .ap-top nav a { text-decoration: none; color: var(--muted); padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: .9rem; }
-  .ap-top nav a:hover { color: var(--text); background: var(--surface); }
-  .ap-top nav a.on { color: var(--accent); background: var(--surface-2); border: 1px solid var(--border); }
-  .ap-foot { border-top: 1px solid var(--border); padding: 20px 0 30px; text-align: center; color: var(--muted); font-size: .85rem; }
-  .ap-foot a { color: var(--accent); text-decoration: none; }
-  #track, #form { scroll-margin-top: 80px; }
-  @media (max-width: 560px) { .ap-top nav a { padding: 7px 9px; font-size: .82rem; } .ap-top .brand span { display: none; } }
+  .hidden { display:none !important; }
+  .acc { max-width:520px; margin:0 auto; }
+  .seg { display:flex; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:4px; margin-bottom:18px; }
+  .seg button { flex:1; background:none; border:0; color:var(--muted); padding:9px; border-radius:9px; font-weight:600; cursor:pointer; }
+  .seg button.on { background:var(--accent); color:#fff; }
+  .me-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .me-bar strong { color:var(--accent); }
+  .mine { display:grid; grid-template-columns: 1fr 1.4fr; gap:18px; align-items:start; }
+  @media (max-width: 860px) { .mine { grid-template-columns: 1fr; } }
+  .mine-list { display:grid; gap:8px; }
+  .mine-item { text-align:left; width:100%; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; color:var(--text); cursor:pointer; }
+  .mine-item:hover { border-color:var(--accent); }
+  .mine-item.on { border-color:var(--accent); background:var(--surface-2); }
+  .mine-item .r1 { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .mine-item .m { color:var(--muted); font-size:.82rem; margin-top:4px; }
+  .empty-note { color:var(--muted); font-size:.92rem; padding:14px; text-align:center; border:1px dashed var(--border); border-radius:14px; }
+  .btn { min-height:44px; }
+  .btn.ghost { background:var(--surface-2); color:var(--text); border:1px solid var(--border); }
+  .locked { opacity:.55; pointer-events:none; }
+  @media (max-width: 560px) { .ap-form .btn, .reply-row .btn { width:100%; } .reply-row { flex-direction:column; } }
 </style>
 </head>
 <body>
@@ -235,7 +241,8 @@
   <div class="wrap">
     <a class="brand" href="index.html"><img src="favicon.png" alt=""><span>NguyeenMC</span> SMP</a>
     <nav>
-      <a href="#form" class="on">Tạo kháng cáo</a>
+      <a href="#account" class="on">Tài khoản</a>
+      <a href="#form">Tạo kháng cáo</a>
       <a href="#track">Kháng cáo của tôi</a>
       <a href="index.html">Trang chủ</a>
     </nav>
@@ -243,17 +250,48 @@
 </header>
 
 <main>
-  <!-- APPEAL -->
-  <section class="ap-page" id="form">
+  <section class="ap-page" id="account">
     <div class="wrap">
       <header class="ap-head">
         <h2 class="title">Kháng cáo</h2>
-        <p class="sub">Bị cảnh cáo, kick hoặc ban? Làm lần lượt 2 bước bên dưới.</p>
+        <p class="sub">Đăng nhập để gửi đơn và theo dõi kháng cáo của bạn.</p>
       </header>
+
+      <div id="authCard" class="ap-card acc">
+        <div class="seg">
+          <button type="button" id="tabLogin" class="on">Đăng nhập</button>
+          <button type="button" id="tabRegister">Đăng ký</button>
+        </div>
+        <form id="loginForm" class="ap-form">
+          <div><label>Tên tài khoản</label><input name="username" required autocomplete="username" placeholder="ví dụ: steve_smp"></div>
+          <div><label>Mật khẩu</label><input name="password" type="password" required autocomplete="current-password"></div>
+          <button class="btn primary" type="submit">Đăng nhập</button>
+          <p id="loginMsg" class="ap-err"></p>
+        </form>
+        <form id="registerForm" class="ap-form hidden">
+          <div><label>Tên tài khoản</label><input name="username" required pattern="[a-zA-Z0-9_]{3,16}" autocomplete="username" placeholder="3–16 ký tự: chữ, số, _"></div>
+          <div><label>Mật khẩu</label><input name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"></div>
+          <button class="btn primary" type="submit">Tạo tài khoản</button>
+          <p id="registerMsg" class="ap-err"></p>
+        </form>
+      </div>
+
+      <div id="meBar" class="ap-card acc hidden">
+        <div class="me-bar">
+          <span>Đang đăng nhập: <strong id="meName"></strong></span>
+          <button class="btn ghost" id="logoutBtn" type="button">Đăng xuất</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ap-page" id="form" style="padding-top:0">
+    <div class="wrap">
       <div class="ap-steps">
-        <div class="ap-card">
-          <div class="ap-step"><span class="ap-num">1</span><div><h3>Gửi đơn kháng cáo</h3><p>Điền đầy đủ để admin xem nhanh hơn. Sau khi gửi, bạn sẽ nhận được mã để theo dõi.</p></div></div>
-          <form id="appealForm" class="ap-form">
+        <div class="ap-card" id="formCard">
+          <div class="ap-step"><span class="ap-num">1</span><div><h3>Gửi đơn kháng cáo</h3><p>Điền đầy đủ để admin xem nhanh hơn.</p></div></div>
+          <div id="formLocked" class="empty-note">Đăng nhập để gửi đơn.</div>
+          <form id="appealForm" class="ap-form hidden">
             <div class="ap-row">
               <div><label>Tên in-game *</label><input name="name" required maxlength="32" placeholder="Ví dụ: Steve123"></div>
               <div><label>ID / UUID</label><input name="uid" maxlength="64" placeholder="Có thể bỏ trống"></div>
@@ -269,22 +307,17 @@
             <p id="appealMsg" class="ap-msg">Đơn sẽ được gửi tới admin. Bạn cũng có thể báo trong <strong>#『❗』smp-help</strong> trên Discord.</p>
           </form>
         </div>
+
         <div class="ap-card" id="track">
-          <div class="ap-step"><span class="ap-num">2</span><div><h3>Theo dõi và chat với admin</h3><p>Nhập mã kháng cáo và mã tra cứu đã nhận ở bước 1.</p></div></div>
-          <div class="ap-form">
-          <div class="ap-row">
-            <div><label>Mã kháng cáo</label><input id="tId" placeholder="Ví dụ: lx3k9a2b"></div>
-            <div><label>Mã tra cứu</label><input id="tToken" placeholder="Mã tra cứu"></div>
+          <div class="ap-step"><span class="ap-num">2</span><div><h3>Kháng cáo của tôi</h3><p>Chọn một đơn để xem trạng thái và trao đổi với admin.</p></div></div>
+          <div class="mine">
+            <div id="mineList" class="mine-list"></div>
+            <div id="mineDetail"></div>
           </div>
-          <button class="btn" type="button" id="trackBtn">Xem trạng thái</button>
-          <p id="trackErr" class="ap-err"></p>
-        </div>
-        <div id="trackBox"></div>
         </div>
       </div>
     </div>
   </section>
-
 </main>
 
 <footer class="ap-foot">
@@ -292,106 +325,186 @@
 </footer>
 
 <script>
-document.getElementById("appealForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const f = e.target;
-  const btn = f.querySelector("button[type=submit]");
-  const msg = document.getElementById("appealMsg");
-  const payload = Object.fromEntries(new FormData(f).entries());
-  btn.disabled = true; msg.textContent = "Đang gửi...";
-  try {
-    const res = await fetch("/api/appeal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Gửi thất bại");
-    document.getElementById("tId").value = data.id;
-    document.getElementById("tToken").value = data.token;
-    f.reset();
-    msg.innerHTML = '<span class="ticket">Đã gửi kháng cáo. <b>Lưu lại 2 mã này</b> để xem trạng thái và chat với admin:<br>Mã kháng cáo: <code></code><br>Mã tra cứu: <code></code></span>';
-    const codes = msg.querySelectorAll("code");
-    codes[0].textContent = data.id;
-    codes[1].textContent = data.token;
-  } catch (err) {
-    msg.textContent = err.message + ". Bạn có thể gửi trong #『❗』smp-help trên Discord.";
-  } finally {
-    btn.disabled = false;
-  }
-});
-
-const trackState = { id: "", token: "" };
-let trackPoll = null;
-
-async function refreshTrack() {
-  if (!trackState.id) return;
-  try {
-    const d = await postJson("/api/appeal-status", { id: trackState.id, token: trackState.token });
-    const key = JSON.stringify([d.appeal.status, d.appeal.note, d.appeal.messages.length]);
-    if (key !== lastTrackKey) { lastTrackKey = key; renderTrack(d.appeal); }
-  } catch (e) { /* bỏ qua, thử lại lần sau */ }
-}
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const STATUS_TEXT = { pending: "Đang chờ xử lý", approved: "Đã được chấp nhận", rejected: "Đã bị từ chối" };
-const escHtml = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmt = d => new Date(d).toLocaleString("vi-VN");
 
-async function postJson(path, body) {
-  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+let me = null;
+let currentId = null;
+let currentKey = "";
+let draft = "";
+let pollTimer = null;
+
+async function api(path, body) {
+  const r = await fetch(path, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: "same-origin",
+  });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Lỗi, thử lại sau");
   return d;
 }
 
-let lastTrackKey = "";
+// ---- Tài khoản
+function setAuthTab(login) {
+  $("tabLogin").classList.toggle("on", login);
+  $("tabRegister").classList.toggle("on", !login);
+  $("loginForm").classList.toggle("hidden", !login);
+  $("registerForm").classList.toggle("hidden", login);
+}
+$("tabLogin").addEventListener("click", () => setAuthTab(true));
+$("tabRegister").addEventListener("click", () => setAuthTab(false));
 
-function renderTrack(a) {
-  const draft = (document.getElementById("chatInput") || {}).value || "";
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("loginMsg").textContent = "";
+  const f = e.target;
+  try {
+    const d = await api("/api/auth/login", { username: f.username.value, password: f.password.value });
+    onLoggedIn(d.user); f.reset();
+  } catch (err) { $("loginMsg").textContent = err.message; }
+});
+
+$("registerForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("registerMsg").textContent = "";
+  const f = e.target;
+  try {
+    const d = await api("/api/auth/register", { username: f.username.value, password: f.password.value });
+    onLoggedIn(d.user); f.reset();
+  } catch (err) { $("registerMsg").textContent = err.message; }
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  try { await api("/api/auth/logout", {}); } catch (_) {}
+  onLoggedOut();
+});
+
+function onLoggedIn(user) {
+  me = user;
+  $("meName").textContent = user;
+  $("authCard").classList.add("hidden");
+  $("meBar").classList.remove("hidden");
+  $("formLocked").classList.add("hidden");
+  $("appealForm").classList.remove("hidden");
+  loadMine();
+  clearInterval(pollTimer);
+  pollTimer = setInterval(tick, 4000);
+}
+
+function onLoggedOut() {
+  me = null; currentId = null; currentKey = ""; draft = "";
+  clearInterval(pollTimer);
+  $("authCard").classList.remove("hidden");
+  $("meBar").classList.add("hidden");
+  $("formLocked").classList.remove("hidden");
+  $("appealForm").classList.add("hidden");
+  $("mineList").innerHTML = "";
+  $("mineDetail").innerHTML = "";
+}
+
+// ---- Gửi đơn
+$("appealForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target;
+  const btn = f.querySelector("button[type=submit]");
+  const msg = $("appealMsg");
+  btn.disabled = true; msg.textContent = "Đang gửi...";
+  try {
+    await api("/api/appeal", Object.fromEntries(new FormData(f).entries()));
+    f.reset();
+    msg.textContent = "Đã gửi kháng cáo. Bạn có thể theo dõi ở mục \"Kháng cáo của tôi\".";
+    loadMine();
+  } catch (err) {
+    msg.textContent = err.message;
+  } finally { btn.disabled = false; }
+});
+
+// ---- Kháng cáo của tôi
+async function loadMine() {
+  if (!me) return;
+  try {
+    const { appeals } = await api("/api/my-appeals");
+    const list = $("mineList");
+    if (!appeals.length) { list.innerHTML = '<div class="empty-note">Bạn chưa có đơn kháng cáo nào.</div>'; return; }
+    list.innerHTML = appeals.map(a => `
+      <button class="mine-item ${a.id === currentId ? "on" : ""}" data-id="${esc(a.id)}">
+        <div class="r1"><strong>${esc(a.name)}</strong><span class="status ${esc(a.status)}" style="margin:0">${STATUS_TEXT[a.status] || esc(a.status)}</span></div>
+        <div class="m">${esc(a.type)} · ${esc(a.date)} · ${a.messageCount} tin nhắn</div>
+      </button>`).join("");
+  } catch (err) {
+    if (err.message.includes("đăng nhập")) onLoggedOut();
+  }
+}
+
+$("mineList").addEventListener("click", e => {
+  const b = e.target.closest(".mine-item");
+  if (!b) return;
+  currentId = b.dataset.id;
+  currentKey = ""; draft = "";
+  openDetail();
+  loadMine();
+});
+
+async function openDetail() {
+  if (!currentId) return;
+  try {
+    const { appeal } = await api("/api/appeal-status", { id: currentId });
+    const key = JSON.stringify([appeal.status, appeal.note, appeal.messages.length]);
+    if (key !== currentKey) { currentKey = key; renderDetail(appeal); }
+  } catch (err) {
+    $("mineDetail").innerHTML = `<div class="empty-note">${esc(err.message)}</div>`;
+  }
+}
+
+function renderDetail(a) {
+  const keepDraft = ($("chatInput") || {}).value || draft;
   const msgs = (a.messages || []).map(m => `
     <div class="bubble ${m.from === "admin" ? "admin" : "player"}">
-      <small>${m.from === "admin" ? "Admin" : "Bạn"} · ${new Date(m.at).toLocaleString("vi-VN")}</small>
-      ${escHtml(m.text)}
-    </div>`).join("") || '<p class="note">Chưa có tin nhắn nào.</p>';
-  document.getElementById("trackBox").innerHTML = `
-    <div style="margin-top:14px">
-      <strong>Đơn của ${escHtml(a.type)} (${escHtml(a.date)})</strong><br>
-      <span class="status ${escHtml(a.status)}">${STATUS_TEXT[a.status] || escHtml(a.status)}</span>
-      ${a.note ? `<p class="note" style="margin-top:8px"><b>Phản hồi từ admin:</b> ${escHtml(a.note)}</p>` : ""}
+      <small>${m.from === "admin" ? "Admin" : "Bạn"} · ${fmt(m.at)}</small>${esc(m.text)}
+    </div>`).join("") || '<p class="note">Chưa có tin nhắn. Bạn có thể nhắn cho admin bên dưới.</p>';
+  $("mineDetail").innerHTML = `
+    <div>
+      <strong>${esc(a.name)}</strong> · ${esc(a.type)} · ${esc(a.date)}<br>
+      <span class="status ${esc(a.status)}">${STATUS_TEXT[a.status] || esc(a.status)}</span>
+      ${a.note ? `<p class="note" style="margin-top:10px"><b>Phản hồi từ admin:</b> ${esc(a.note)}</p>` : ""}
     </div>
     <div class="chat-box" id="chatBox">${msgs}</div>
     <div class="reply-row">
       <input id="chatInput" maxlength="1000" placeholder="Nhắn cho admin...">
       <button class="btn primary" type="button" id="chatSend">Gửi</button>
-    </div>`;
-  const inp = document.getElementById("chatInput");
-  if (inp) inp.value = draft;
-  const box = document.getElementById("chatBox");
-  if (box) box.scrollTop = box.scrollHeight;
+    </div>
+    <p id="chatErr" class="ap-err"></p>`;
+  $("chatInput").value = keepDraft;
+  const box = $("chatBox"); box.scrollTop = box.scrollHeight;
 }
 
-document.getElementById("trackBtn").addEventListener("click", async () => {
-  const id = document.getElementById("tId").value.trim();
-  const token = document.getElementById("tToken").value.trim();
-  const err = document.getElementById("trackErr");
-  err.textContent = "";
-  try {
-    const d = await postJson("/api/appeal-status", { id, token });
-    trackState.id = id; trackState.token = token;
-    lastTrackKey = JSON.stringify([d.appeal.status, d.appeal.note, d.appeal.messages.length]);
-    renderTrack(d.appeal);
-    clearInterval(trackPoll);
-    trackPoll = setInterval(refreshTrack, 4000);
-  } catch (e) { err.textContent = e.message; }
-});
+$("mineDetail").addEventListener("input", e => { if (e.target.id === "chatInput") draft = e.target.value; });
 
-document.getElementById("trackBox").addEventListener("click", async e => {
+$("mineDetail").addEventListener("click", async e => {
   if (!e.target.closest("#chatSend")) return;
-  const input = document.getElementById("chatInput");
+  const input = $("chatInput");
   const text = input.value.trim();
   if (!text) return;
-  const err = document.getElementById("trackErr");
   try {
-    const d = await postJson("/api/appeal-message", { id: trackState.id, token: trackState.token, text });
-    lastTrackKey = JSON.stringify([d.appeal.status, d.appeal.note, d.appeal.messages.length]);
-    renderTrack(d.appeal);
-  } catch (ex) { err.textContent = ex.message; }
+    await api("/api/appeal-message", { id: currentId, text });
+    draft = "";
+    currentKey = "";
+    openDetail();
+  } catch (err) { $("chatErr").textContent = err.message; }
 });
 
+async function tick() {
+  if (!me) return;
+  if (currentId) openDetail();
+  loadMine();
+}
+
+// Khôi phục phiên đăng nhập khi mở lại trang
+api("/api/auth/me").then(d => { if (d.user) onLoggedIn(d.user); }).catch(() => {});
 </script>
 </body>
 </html>
