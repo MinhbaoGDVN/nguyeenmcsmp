@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/api/auth/:action", "destination": "/api/auth?action=:action" },
+    { "source": "/api/admin/:action", "destination": "/api/admin?action=:action" },
+    { "source": "/api/my-appeals", "destination": "/api/appeal?action=my-appeals" },
+    { "source": "/api/appeal-status", "destination": "/api/appeal?action=status" },
+    { "source": "/api/appeal-message", "destination": "/api/appeal?action=message" }
+  ]
+}
