@@ -203,7 +203,8 @@
   .foot h4 { color: var(--text); font-size: 0.95rem; margin-bottom: 12px; font-family: "Space Grotesk", Inter, sans-serif; }
   .foot-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; min-width: 220px; }
   .foot-links button { background: none; border: 0; color: var(--muted); text-align: left; padding: 0; cursor: pointer; font: inherit; }
-  .foot-links button:hover { color: var(--accent); }
+  .foot-links button:hover, .foot-links a:hover { color: var(--accent); }
+  .foot-links a { color: var(--muted); text-decoration: none; }
   .socials { display: flex; gap: 10px; }
   .social { display: inline-block; line-height: 0; text-decoration: none; transition: transform .15s; border: 0; outline: none; background: none; padding: 0; }
   .social svg { display: block; width: 44px; height: 44px; }
@@ -227,7 +228,7 @@
       <button class="tab" data-tab="guide" data-i18n="tabGuide"></button>
       <button class="tab" data-tab="community" data-i18n="tabCommunity"></button>
       <button class="tab" data-tab="rules" data-i18n="tabRules"></button>
-      <button class="tab" data-tab="appeal">Kháng cáo</button>
+      <a class="tab" href="appeal.html">Kháng cáo</a>
       <button class="tab" data-tab="social" data-i18n="tabSocial"></button>
       <button class="tab" data-tab="discord" data-i18n="tabDiscord"></button>
     </nav>
@@ -385,42 +386,12 @@
 
   <!-- APPEAL -->
   <section class="panel" id="appeal">
-    <div class="wrap">
-      <header class="ap-head">
-        <h2 class="title">Kháng cáo</h2>
-        <p class="sub">Bị cảnh cáo, kick hoặc ban? Làm lần lượt 2 bước bên dưới.</p>
-      </header>
-      <div class="ap-steps">
-        <div class="ap-card">
-          <div class="ap-step"><span class="ap-num">1</span><div><h3>Gửi đơn kháng cáo</h3><p>Điền đầy đủ để admin xem nhanh hơn. Sau khi gửi, bạn sẽ nhận được mã để theo dõi.</p></div></div>
-          <form id="appealForm" class="ap-form">
-            <div class="ap-row">
-              <div><label>Tên in-game *</label><input name="name" required maxlength="32" placeholder="Ví dụ: Steve123"></div>
-              <div><label>ID / UUID</label><input name="uid" maxlength="64" placeholder="Có thể bỏ trống"></div>
-            </div>
-            <div class="ap-row">
-              <div><label>Loại xử phạt *</label><select name="type" required><option value="">-- Chọn --</option><option>Cảnh cáo</option><option>Kick</option><option>Ban IP</option><option>Khác</option></select></div>
-              <div><label>Ngày bị xử phạt *</label><input name="date" type="date" required></div>
-            </div>
-            <div><label>Lý do kháng cáo *</label><textarea name="reason" required maxlength="1500" placeholder="Kể rõ chuyện gì đã xảy ra và vì sao bạn muốn xem lại quyết định."></textarea></div>
-            <div><label>Bằng chứng (link ảnh hoặc video)</label><input name="proof" type="url" placeholder="https://..."></div>
-            <div><label>Liên hệ (Discord hoặc email) *</label><input name="contact" required maxlength="100" placeholder="Ví dụ: username hoặc email"></div>
-            <button class="btn primary" type="submit">Gửi kháng cáo</button>
-            <p id="appealMsg" class="ap-msg">Đơn sẽ được gửi tới admin. Bạn cũng có thể báo trong <strong>#『❗』smp-help</strong> trên Discord.</p>
-          </form>
-        </div>
-        <div class="ap-card">
-          <div class="ap-step"><span class="ap-num">2</span><div><h3>Theo dõi và chat với admin</h3><p>Nhập mã kháng cáo và mã tra cứu đã nhận ở bước 1.</p></div></div>
-          <div class="ap-form">
-          <div class="ap-row">
-            <div><label>Mã kháng cáo</label><input id="tId" placeholder="Ví dụ: lx3k9a2b"></div>
-            <div><label>Mã tra cứu</label><input id="tToken" placeholder="Mã tra cứu"></div>
-          </div>
-          <button class="btn" type="button" id="trackBtn">Xem trạng thái</button>
-          <p id="trackErr" class="ap-err"></p>
-        </div>
-        <div id="trackBox"></div>
-        </div>
+    <div class="wrap intro">
+      <h2 class="title">Kháng cáo</h2>
+      <p class="sub">Bị cảnh cáo, kick hoặc ban? Tạo đơn kháng cáo và theo dõi trạng thái ở trang riêng.</p>
+      <div class="btns" style="margin-top:18px">
+        <a class="btn primary" href="appeal.html">Tạo kháng cáo</a>
+        <a class="btn" href="appeal.html#track">Kháng cáo của tôi</a>
       </div>
     </div>
   </section>
@@ -470,7 +441,7 @@
         <button type="button" data-tab="guide" data-i18n="tabGuide"></button>
         <button type="button" data-tab="community" data-i18n="tabCommunity"></button>
         <button type="button" data-tab="rules" data-i18n="tabRules"></button>
-        <button type="button" data-tab="appeal">Kháng cáo</button>
+        <a href="appeal.html">Kháng cáo</a>
         <button type="button" data-tab="social" data-i18n="tabSocial"></button>
         <button type="button" data-tab="discord" data-i18n="tabDiscord"></button>
       </div>
@@ -643,7 +614,7 @@ window.addEventListener("touchend", e => {
   else if (dy < -60 && atPageTop()) stepTab(-1);
 }, { passive: true });
 
-const sectionIds = ["home", "about", "ip", "guide", "community", "rules", "appeal", "social", "discord"];
+const sectionIds = ["home", "about", "ip", "guide", "community", "rules", "social", "discord"];
 function syncActiveTab() {
   let current = "home";
   sectionIds.forEach(id => {
@@ -657,106 +628,6 @@ if (location.hash && document.getElementById(location.hash.slice(1))) {
   setTimeout(() => showTab(location.hash.slice(1)), 50);
 }
 syncActiveTab();
-
-document.getElementById("appealForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const f = e.target;
-  const btn = f.querySelector("button[type=submit]");
-  const msg = document.getElementById("appealMsg");
-  const payload = Object.fromEntries(new FormData(f).entries());
-  btn.disabled = true; msg.textContent = "Đang gửi...";
-  try {
-    const res = await fetch("/api/appeal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Gửi thất bại");
-    document.getElementById("tId").value = data.id;
-    document.getElementById("tToken").value = data.token;
-    f.reset();
-    msg.innerHTML = '<span class="ticket">Đã gửi kháng cáo. <b>Lưu lại 2 mã này</b> để xem trạng thái và chat với admin:<br>Mã kháng cáo: <code></code><br>Mã tra cứu: <code></code></span>';
-    const codes = msg.querySelectorAll("code");
-    codes[0].textContent = data.id;
-    codes[1].textContent = data.token;
-  } catch (err) {
-    msg.textContent = err.message + ". Bạn có thể gửi trong #『❗』smp-help trên Discord.";
-  } finally {
-    btn.disabled = false;
-  }
-});
-
-const trackState = { id: "", token: "" };
-let trackPoll = null;
-
-async function refreshTrack() {
-  if (!trackState.id) return;
-  try {
-    const d = await postJson("/api/appeal-status", { id: trackState.id, token: trackState.token });
-    const key = JSON.stringify([d.appeal.status, d.appeal.note, d.appeal.messages.length]);
-    if (key !== lastTrackKey) { lastTrackKey = key; renderTrack(d.appeal); }
-  } catch (e) { /* bỏ qua, thử lại lần sau */ }
-}
-const STATUS_TEXT = { pending: "Đang chờ xử lý", approved: "Đã được chấp nhận", rejected: "Đã bị từ chối" };
-const escHtml = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-
-async function postJson(path, body) {
-  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || "Lỗi, thử lại sau");
-  return d;
-}
-
-let lastTrackKey = "";
-
-function renderTrack(a) {
-  const draft = (document.getElementById("chatInput") || {}).value || "";
-  const msgs = (a.messages || []).map(m => `
-    <div class="bubble ${m.from === "admin" ? "admin" : "player"}">
-      <small>${m.from === "admin" ? "Admin" : "Bạn"} · ${new Date(m.at).toLocaleString("vi-VN")}</small>
-      ${escHtml(m.text)}
-    </div>`).join("") || '<p class="note">Chưa có tin nhắn nào.</p>';
-  document.getElementById("trackBox").innerHTML = `
-    <div style="margin-top:14px">
-      <strong>Đơn của ${escHtml(a.type)} (${escHtml(a.date)})</strong><br>
-      <span class="status ${escHtml(a.status)}">${STATUS_TEXT[a.status] || escHtml(a.status)}</span>
-      ${a.note ? `<p class="note" style="margin-top:8px"><b>Phản hồi từ admin:</b> ${escHtml(a.note)}</p>` : ""}
-    </div>
-    <div class="chat-box" id="chatBox">${msgs}</div>
-    <div class="reply-row">
-      <input id="chatInput" maxlength="1000" placeholder="Nhắn cho admin...">
-      <button class="btn primary" type="button" id="chatSend">Gửi</button>
-    </div>`;
-  const inp = document.getElementById("chatInput");
-  if (inp) inp.value = draft;
-  const box = document.getElementById("chatBox");
-  if (box) box.scrollTop = box.scrollHeight;
-}
-
-document.getElementById("trackBtn").addEventListener("click", async () => {
-  const id = document.getElementById("tId").value.trim();
-  const token = document.getElementById("tToken").value.trim();
-  const err = document.getElementById("trackErr");
-  err.textContent = "";
-  try {
-    const d = await postJson("/api/appeal-status", { id, token });
-    trackState.id = id; trackState.token = token;
-    lastTrackKey = JSON.stringify([d.appeal.status, d.appeal.note, d.appeal.messages.length]);
-    renderTrack(d.appeal);
-    clearInterval(trackPoll);
-    trackPoll = setInterval(refreshTrack, 4000);
-  } catch (e) { err.textContent = e.message; }
-});
-
-document.getElementById("trackBox").addEventListener("click", async e => {
-  if (!e.target.closest("#chatSend")) return;
-  const input = document.getElementById("chatInput");
-  const text = input.value.trim();
-  if (!text) return;
-  const err = document.getElementById("trackErr");
-  try {
-    const d = await postJson("/api/appeal-message", { id: trackState.id, token: trackState.token, text });
-    lastTrackKey = JSON.stringify([d.appeal.status, d.appeal.note, d.appeal.messages.length]);
-    renderTrack(d.appeal);
-  } catch (ex) { err.textContent = ex.message; }
-});
 
 setLang("vi");
 </script>

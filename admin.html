@@ -92,6 +92,37 @@
   .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--surface-2); border:1px solid var(--border); padding:10px 16px; border-radius:12px; font-size:.9rem; opacity:0; pointer-events:none; transition:opacity .2s; }
   .toast.show { opacity:1; }
   .err { color:var(--bad); font-size:.9rem; margin-top:10px; }
+  .btn.danger { background:transparent; color:var(--bad); border:1px solid var(--bad); }
+  .btn.danger:hover { background:rgba(248,113,113,.12); }
+  .danger-zone { border-color:rgba(248,113,113,.35); }
+  .danger-zone p { color:var(--muted); font-size:.88rem; margin:0 0 12px; }
+
+  /* Tối ưu điện thoại */
+  input, textarea, select { font-size:16px; }
+  @media (max-width:860px) {
+    header.top { padding:10px 14px; padding-top:calc(10px + env(safe-area-inset-top, 0px)); }
+    .stats { grid-template-columns:repeat(4,1fr); gap:6px; padding:10px; }
+    .stat { padding:8px 4px; border-radius:10px; }
+    .stat b { font-size:1.05rem; }
+    .stat span { font-size:.66rem; }
+    .search { padding:0 10px 10px; }
+    .item { padding:14px; }
+    .items { padding:0 8px calc(14px + env(safe-area-inset-bottom, 0px)); }
+    .detail-col { padding:12px 14px calc(40px + env(safe-area-inset-bottom, 0px)); }
+    .dhead h2 { font-size:1.15rem; }
+    .section { padding:14px; border-radius:14px; }
+    .btn { min-height:44px; padding:11px 14px; }
+    .actions .btn { flex:1 1 auto; }
+    .chat { max-height:50vh; }
+    .reply .btn { min-width:72px; }
+    .list-col { border-right:0; }
+    .layout { min-height:calc(100vh - 57px); }
+    .toast { bottom:calc(20px + env(safe-area-inset-bottom, 0px)); width:calc(100% - 40px); text-align:center; }
+  }
+  @media (max-width:420px) {
+    .info { grid-template-columns:1fr; }
+    .stat span { font-size:.6rem; }
+  }
 </style>
 </head>
 <body>
@@ -252,6 +283,12 @@ function renderDetail() {
         <input class="field" id="replyInput" maxlength="1000" placeholder="Nhắn cho người chơi...">
         <button class="btn primary" id="sendBtn">Gửi</button>
       </div>
+    </div>
+
+    <div class="section danger-zone">
+      <h3>Xoá đơn</h3>
+      <p>Xoá vĩnh viễn đơn này và toàn bộ hội thoại. Không thể hoàn tác.</p>
+      <button class="btn danger" id="deleteBtn">Xoá kháng cáo</button>
     </div>`;
 
   const r = document.getElementById("replyInput");
@@ -282,6 +319,20 @@ async function sendReply() {
     await api("/api/admin/message", { method: "POST", body: JSON.stringify({ id: selectedId, text }) });
     replyDraft = "";
     input.value = "";
+    lastKey = "";
+    await fetchAll();
+  } catch (e) { toast(e.message); }
+}
+
+async function deleteAppeal() {
+  const a = appeals.find(x => x.id === selectedId);
+  if (!a) return;
+  if (!confirm(`Xoá đơn kháng cáo của "${a.name}"?\nToàn bộ hội thoại sẽ bị xoá và không thể khôi phục.`)) return;
+  try {
+    await api("/api/admin/delete", { method: "POST", body: JSON.stringify({ id: a.id }) });
+    toast("Đã xoá đơn");
+    selectedId = null;
+    replyDraft = "";
     lastKey = "";
     await fetchAll();
   } catch (e) { toast(e.message); }
@@ -339,6 +390,7 @@ document.getElementById("items").addEventListener("click", e => {
 
 document.getElementById("detail").addEventListener("click", e => {
   if (e.target.closest("#backBtn")) { selectedId = null; render(); return; }
+  if (e.target.closest("#deleteBtn")) { deleteAppeal(); return; }
   const st = e.target.closest("button[data-status]");
   if (st) { updateStatus(st.dataset.status); return; }
   if (e.target.closest("#sendBtn")) sendReply();
