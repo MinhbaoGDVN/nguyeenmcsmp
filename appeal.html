@@ -193,6 +193,85 @@
     .msg-row { max-width: 90%; }
   }
 </style>
+<style>
+  /* ---- Tối ưu điện thoại ---- */
+  html, body { overflow-x: hidden; }
+  body { -webkit-tap-highlight-color: transparent; }
+  .topbar .wrap { height: 58px; }
+  .topbar .wrap > * { min-width: 0; }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 0 14px; }
+    .topbar .wrap { height: 54px; }
+    .brand { font-size: .98rem; gap: 8px; }
+    .brand img { width: 30px; height: 30px; border-radius: 8px; }
+    .me { gap: 8px; }
+    .avatar { width: 30px; height: 30px; font-size: .9rem; }
+    .btn.small.ghost { min-height: 36px; padding: 6px 12px; }
+
+    /* Tiêu đề trang gọn hơn */
+    .page-head { padding: 22px 0 14px; }
+    .page-head h1 { font-size: 1.6rem; }
+    .eyebrow { font-size: .72rem; }
+    .page-head p { font-size: .9rem; }
+    .page-row { flex-direction: row; align-items: flex-end; }
+    .page-row > div:first-child { min-width: 0; }
+
+    /* Nút Tạo Đơn Mới thành nút nổi phía dưới, dễ bấm bằng ngón cái */
+    #newBtn {
+      position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      z-index: 30; min-height: 52px; padding: 12px 20px; border-radius: 999px;
+      box-shadow: 0 16px 34px -10px rgba(59,156,255,.85);
+      white-space: nowrap;
+    }
+    .page-row { position: static; }
+    #member { padding-bottom: 110px; }
+
+    /* Thẻ và danh sách */
+    .card { padding: 16px; border-radius: 18px; }
+    #listView, #detailView { margin-bottom: 14px; }
+    .list { gap: 10px; }
+    .item { padding: 14px; border-radius: 16px; }
+    .item .title { font-size: .98rem; }
+    .item .meta { font-size: .8rem; }
+    .empty { padding: 26px 12px; }
+
+    /* Chi tiết đơn */
+    .detail-head { gap: 8px; margin-bottom: 12px; }
+    .detail-head h3 { font-size: 1.05rem; }
+    .timeline { gap: 6px; margin: 4px 0 14px; }
+    .tl { font-size: .72rem; }
+    .decision { padding: 12px 14px; font-size: .9rem; margin-bottom: 14px; }
+    .chat { max-height: 52vh; padding: 12px; border-radius: 14px; }
+    .msg-row { max-width: 88%; }
+    .bubble { font-size: .92rem; padding: 9px 12px; }
+    .composer { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--surface); padding: 8px 0 2px; }
+    .composer input { font-size: 16px; padding: 12px 16px; }
+    .composer .btn { min-height: 46px; padding: 0 18px; }
+    .composer-hint { display: none; }
+
+    /* Popup tạo đơn: trượt từ dưới lên, ô nhập lớn, dễ gõ */
+    .modal { align-items: end; }
+    .sheet { padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
+    .sheet::before { content: ""; display: block; width: 44px; height: 5px; border-radius: 5px; background: var(--border); margin: -6px auto 12px; }
+    .sheet-head { position: sticky; top: -18px; background: linear-gradient(180deg, rgba(25,35,56,.98), rgba(25,35,56,.92)); padding: 4px 0 10px; margin-bottom: 8px; z-index: 2; }
+    .sheet-head h2 { font-size: 1.15rem; }
+    .form-group { margin-bottom: 18px; }
+    .grid-2 { grid-template-columns: 1fr; gap: 0; }
+    .field { margin-bottom: 12px; }
+    .field label { font-size: .88rem; }
+    input, select, textarea { padding: 13px 14px; border-radius: 12px; }
+    textarea { min-height: 110px; }
+    .ap-form .btn.primary, #appealForm .btn.primary { position: sticky; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); z-index: 3; box-shadow: 0 14px 28px -12px rgba(59,156,255,.9); }
+  }
+
+  @media (max-width: 380px) {
+    .timeline { grid-template-columns: 1fr 1fr 1fr; }
+    .tl { font-size: .68rem; }
+    .brand span { display: none; }
+    .me-name { display: none; }
+  }
+</style>
 </head>
 <body>
 
