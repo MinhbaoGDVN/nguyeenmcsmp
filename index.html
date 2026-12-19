@@ -684,6 +684,16 @@ document.getElementById("appealForm").addEventListener("submit", async e => {
 });
 
 const trackState = { id: "", token: "" };
+let trackPoll = null;
+
+async function refreshTrack() {
+  if (!trackState.id) return;
+  try {
+    const d = await postJson("/api/appeal-status", { id: trackState.id, token: trackState.token });
+    const key = JSON.stringify([d.appeal.status, d.appeal.note, d.appeal.messages.length]);
+    if (key !== lastTrackKey) { lastTrackKey = key; renderTrack(d.appeal); }
+  } catch (e) { /* bỏ qua, thử lại lần sau */ }
+}
 const STATUS_TEXT = { pending: "Đang chờ xử lý", approved: "Đã được chấp nhận", rejected: "Đã bị từ chối" };
 const escHtml = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
@@ -694,7 +704,10 @@ async function postJson(path, body) {
   return d;
 }
 
+let lastTrackKey = "";
+
 function renderTrack(a) {
+  const draft = (document.getElementById("chatInput") || {}).value || "";
   const msgs = (a.messages || []).map(m => `
     <div class="bubble ${m.from === "admin" ? "admin" : "player"}">
       <small>${m.from === "admin" ? "Admin" : "Bạn"} · ${new Date(m.at).toLocaleString("vi-VN")}</small>
@@ -706,11 +719,15 @@ function renderTrack(a) {
       <span class="status ${escHtml(a.status)}">${STATUS_TEXT[a.status] || escHtml(a.status)}</span>
       ${a.note ? `<p class="note" style="margin-top:8px"><b>Phản hồi từ admin:</b> ${escHtml(a.note)}</p>` : ""}
     </div>
-    <div class="chat-box">${msgs}</div>
+    <div class="chat-box" id="chatBox">${msgs}</div>
     <div class="reply-row">
       <input id="chatInput" maxlength="1000" placeholder="Nhắn cho admin...">
       <button class="btn primary" type="button" id="chatSend">Gửi</button>
     </div>`;
+  const inp = document.getElementById("chatInput");
+  if (inp) inp.value = draft;
+  const box = document.getElementById("chatBox");
+  if (box) box.scrollTop = box.scrollHeight;
 }
 
 document.getElementById("trackBtn").addEventListener("click", async () => {
@@ -721,7 +738,10 @@ document.getElementById("trackBtn").addEventListener("click", async () => {
   try {
     const d = await postJson("/api/appeal-status", { id, token });
     trackState.id = id; trackState.token = token;
+    lastTrackKey = JSON.stringify([d.appeal.status, d.appeal.note, d.appeal.messages.length]);
     renderTrack(d.appeal);
+    clearInterval(trackPoll);
+    trackPoll = setInterval(refreshTrack, 4000);
   } catch (e) { err.textContent = e.message; }
 });
 
@@ -733,6 +753,7 @@ document.getElementById("trackBox").addEventListener("click", async e => {
   const err = document.getElementById("trackErr");
   try {
     const d = await postJson("/api/appeal-message", { id: trackState.id, token: trackState.token, text });
+    lastTrackKey = JSON.stringify([d.appeal.status, d.appeal.note, d.appeal.messages.length]);
     renderTrack(d.appeal);
   } catch (ex) { err.textContent = ex.message; }
 });
