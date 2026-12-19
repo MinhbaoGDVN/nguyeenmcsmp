@@ -234,6 +234,22 @@
   .locked { opacity:.55; pointer-events:none; }
   @media (max-width: 560px) { .ap-form .btn, .reply-row .btn { width:100%; } .reply-row { flex-direction:column; } }
 </style>
+<style>
+  .ap-page { padding: 28px 0 40px; }
+  .ap-top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+  .ap-top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; }
+  .ap-top .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--text); font-family: "Space Grotesk", Inter, sans-serif; }
+  .ap-top .brand img { width: 34px; height: 34px; border-radius: 8px; }
+  .ap-top .brand span { color: var(--accent); }
+  .ap-top nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .ap-top nav a { text-decoration: none; color: var(--muted); padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: .9rem; }
+  .ap-top nav a:hover { color: var(--text); background: var(--surface); }
+  .ap-top nav a.on { color: var(--accent); background: var(--surface-2); border: 1px solid var(--border); }
+  .ap-foot { border-top: 1px solid var(--border); padding: 20px 0 30px; text-align: center; color: var(--muted); font-size: .85rem; }
+  #track, #form { scroll-margin-top: 80px; }
+  .ap-page + .ap-page { padding-top: 0; }
+  @media (max-width: 560px) { .ap-top .wrap { height: auto; padding-top: 10px; padding-bottom: 10px; flex-direction: column; align-items: flex-start; } .ap-top nav a { padding: 7px 9px; font-size: .82rem; } }
+</style>
 </head>
 <body>
 
