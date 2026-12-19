@@ -2,166 +2,185 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Quản lý kháng cáo | NguyeenMC SMP</title>
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0a0f1a; --surface:#121a2a; --surface-2:#1a2540; --text:#eef3ff; --muted:#9fb0cc; --accent:#3b9cff; --border:#22304d; --ok:#34d399; --bad:#f87171; --warn:#fbbf24; }
+  :root {
+    --bg:#0a0f1a; --surface:#121a2a; --surface-2:#192338; --text:#eef3ff; --muted:#9aaccc;
+    --accent:#3b9cff; --accent-2:#34e0ff; --border:#243252;
+    --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+    color-scheme: dark;
+  }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: Inter, system-ui, sans-serif; background:var(--bg); color:var(--text); line-height:1.5; min-height:100vh; }
-  button, input, select, textarea { font: inherit; }
+  body { margin:0; height:100vh; height:100dvh; overflow:hidden; color:var(--text); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; line-height:1.5; background: var(--bg); }
+  button, input, select, textarea { font: inherit; color: inherit; }
   .hidden { display:none !important; }
+  h1, h2, h3 { font-family: "Space Grotesk", Inter, sans-serif; margin: 0; line-height: 1.2; }
 
-  /* Đăng nhập */
-  .login { min-height:100vh; display:grid; place-items:center; padding:20px; }
-  .login-box { width:100%; max-width:360px; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:28px; }
-  .login-box h1 { font-size:1.25rem; margin:0 0 4px; }
-  .login-box p { color:var(--muted); font-size:.9rem; margin:0 0 18px; }
+  /* ---------- Đăng nhập ---------- */
+  .login { height:100%; display:grid; place-items:center; padding:20px; background: radial-gradient(800px 420px at 50% -10%, rgba(59,156,255,.2), transparent 60%), var(--bg); }
+  .login-card { width:100%; max-width:380px; background: linear-gradient(180deg, rgba(25,35,56,.7), rgba(18,26,42,.96)); border:1px solid var(--border); border-radius:22px; padding:28px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); }
+  .login-card .lock { width:52px; height:52px; border-radius:16px; display:grid; place-items:center; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color:#04121f; font-size:1.4rem; margin-bottom:16px; }
+  .login-card h1 { font-size:1.35rem; }
+  .login-card p { color:var(--muted); margin:6px 0 20px; font-size:.92rem; }
+  .field-input { width:100%; background: rgba(10,15,26,.6); border:1px solid var(--border); border-radius:12px; padding:12px 14px; font-size:16px; }
+  .field-input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 4px rgba(59,156,255,.16); }
+  .err { color: var(--bad); font-size:.9rem; min-height:1.2em; margin:10px 0 0; }
 
-  /* Khung chính */
-  header.top { position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 20px; background:rgba(10,15,26,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
-  header.top h1 { font-size:1.05rem; margin:0; }
-  header.top .live { font-size:.8rem; color:var(--muted); display:flex; align-items:center; gap:6px; }
-  header.top .live::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(52,211,153,.2); }
-  .layout { display:grid; grid-template-columns: 380px 1fr; height:calc(100vh - 57px); }
-  @media (max-width:860px) { .layout { grid-template-columns:1fr; height:auto; } .layout.detail-open .list-col { display:none; } .layout:not(.detail-open) .detail-col { display:none; } }
+  /* ---------- Nút ---------- */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:9px 16px; border-radius:12px; border:1px solid var(--border); background: var(--surface-2); font-weight:600; font-size:.92rem; cursor:pointer; transition: transform .12s, background .15s, opacity .15s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), #2f7ed6); border-color: transparent; color:#fff; }
+  .btn.ok { background: rgba(52,211,153,.14); border-color: rgba(52,211,153,.5); color: var(--ok); }
+  .btn.bad { background: rgba(248,113,113,.14); border-color: rgba(248,113,113,.5); color: var(--bad); }
+  .btn.ghost { background: transparent; }
+  .btn.danger { background: transparent; border-color: rgba(248,113,113,.5); color: var(--bad); }
+  .btn.block { width:100%; }
+  .btn.small { min-height:34px; padding:6px 12px; font-size:.84rem; border-radius:10px; }
 
-  /* Cột danh sách */
-  .list-col { border-right:1px solid var(--border); display:flex; flex-direction:column; min-height:0; }
-  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:14px; }
-  .stat { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; text-align:center; cursor:pointer; }
-  .stat b { display:block; font-size:1.2rem; }
-  .stat span { font-size:.72rem; color:var(--muted); }
-  .stat.active { border-color:var(--accent); }
-  .search { padding:0 14px 12px; }
-  .search input { width:100%; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+
+  /* ---------- Khung chính ---------- */
+  .app { height:100%; display:grid; grid-template-rows: auto 1fr; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: calc(10px + env(safe-area-inset-top,0px)) 18px 10px; border-bottom:1px solid var(--border); background: rgba(10,15,26,.85); backdrop-filter: blur(8px); }
+  .topbar .title { display:flex; align-items:center; gap:10px; }
+  .topbar .title img { width:32px; height:32px; border-radius:9px; }
+  .topbar h1 { font-size:1.05rem; }
+  .topbar .who { font-size:.8rem; color:var(--muted); }
+  .topbar .right { display:flex; align-items:center; gap:10px; }
+  .live { display:inline-flex; align-items:center; gap:6px; font-size:.78rem; color:var(--muted); }
+  .live::before { content:""; width:8px; height:8px; border-radius:50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(52,211,153,.2); }
+
+  .main { display:grid; grid-template-columns: 370px 1fr; min-height:0; }
+  @media (max-width: 860px) {
+    .main { grid-template-columns: 1fr; }
+    .main.open .list-pane { display:none; }
+    .main:not(.open) .detail-pane { display:none; }
+  }
+
+  /* ---------- Danh sách ---------- */
+  .list-pane { border-right:1px solid var(--border); display:flex; flex-direction:column; min-height:0; background: rgba(18,26,42,.4); }
+  .summary { display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; padding:14px; }
+  .sum { border:1px solid var(--border); background: var(--surface); border-radius:14px; padding:10px 6px; text-align:center; cursor:pointer; transition: border-color .15s, background .15s; }
+  .sum:hover { border-color: rgba(59,156,255,.6); }
+  .sum.on { border-color: var(--accent); background: var(--surface-2); }
+  .sum b { display:block; font-size:1.25rem; font-family:"Space Grotesk", Inter, sans-serif; }
+  .sum span { font-size:.72rem; color:var(--muted); }
+  .sum.pending b { color: var(--warn); } .sum.approved b { color: var(--ok); } .sum.rejected b { color: var(--bad); }
+  .search { padding: 0 14px 12px; }
+  .search input { width:100%; background: var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:16px; }
   .search input:focus { outline:none; border-color:var(--accent); }
-  .items { overflow-y:auto; flex:1; padding:0 8px 14px; }
-  .item { display:block; width:100%; text-align:left; background:transparent; border:1px solid transparent; color:var(--text); border-radius:12px; padding:12px; margin-bottom:6px; cursor:pointer; }
-  .item:hover { background:var(--surface); }
-  .item.selected { background:var(--surface-2); border-color:var(--accent); }
-  .item .row1 { display:flex; justify-content:space-between; gap:8px; align-items:center; }
-  .item .name { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .item .meta { font-size:.8rem; color:var(--muted); margin-top:4px; }
-  .empty { text-align:center; color:var(--muted); padding:40px 10px; font-size:.92rem; }
+  .items { overflow-y:auto; flex:1; padding: 0 10px 16px; display:grid; gap:6px; align-content:start; }
+  .item { width:100%; text-align:left; background:transparent; border:1px solid transparent; border-radius:14px; padding:12px 12px 12px 14px; cursor:pointer; position:relative; color:var(--text); }
+  .item::before { content:""; position:absolute; left:4px; top:12px; bottom:12px; width:3px; border-radius:3px; background: var(--border); }
+  .item.pending::before { background: var(--warn); } .item.approved::before { background: var(--ok); } .item.rejected::before { background: var(--bad); }
+  .item:hover { background: var(--surface); }
+  .item.on { background: var(--surface-2); border-color: var(--accent); }
+  .item .r1 { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .item .nm { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .item .mt { color:var(--muted); font-size:.82rem; margin-top:3px; }
+  .tag { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px; font-size:.74rem; font-weight:700; white-space:nowrap; }
+  .tag::before { content:""; width:6px; height:6px; border-radius:50%; background: currentColor; }
+  .tag.pending { background: rgba(251,191,36,.14); color: var(--warn); }
+  .tag.approved { background: rgba(52,211,153,.14); color: var(--ok); }
+  .tag.rejected { background: rgba(248,113,113,.14); color: var(--bad); }
+  .empty { text-align:center; color:var(--muted); padding:40px 16px; font-size:.94rem; }
 
-  /* Tag trạng thái */
-  .tag { display:inline-block; padding:3px 10px; border-radius:999px; font-size:.74rem; font-weight:600; white-space:nowrap; }
-  .tag.pending { background:rgba(251,191,36,.15); color:var(--warn); }
-  .tag.approved { background:rgba(52,211,153,.15); color:var(--ok); }
-  .tag.rejected { background:rgba(248,113,113,.15); color:var(--bad); }
+  /* ---------- Chi tiết ---------- */
+  .detail-pane { overflow-y:auto; min-height:0; padding: 22px clamp(14px, 3vw, 30px) 60px; }
+  .back { display:none; background:none; border:0; color:var(--accent); font-weight:700; padding:0 0 12px; cursor:pointer; }
+  @media (max-width: 860px) { .back { display:inline-block; } .detail-pane { padding: 14px 14px 60px; } }
+  .placeholder { height:100%; display:grid; place-items:center; color:var(--muted); text-align:center; padding:30px; }
+  .placeholder b { display:block; color:var(--text); font-family:"Space Grotesk",Inter,sans-serif; font-size:1.1rem; margin-bottom:6px; }
+  .panel { background: linear-gradient(180deg, rgba(25,35,56,.6), rgba(18,26,42,.95)); border:1px solid var(--border); border-radius:18px; padding:18px; margin-bottom:14px; }
+  .panel h4 { font-size:.8rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin:0 0 12px; font-family:Inter,sans-serif; }
+  .head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .head h2 { font-size:1.35rem; }
+  .head .sub { color:var(--muted); font-size:.86rem; margin-top:3px; }
+  .info { display:grid; grid-template-columns: 1fr 1fr; gap:14px 18px; }
+  .info span { display:block; color:var(--muted); font-size:.76rem; margin-bottom:2px; }
+  .info b { font-weight:600; word-break:break-word; }
+  .info .full { grid-column: 1 / -1; }
+  @media (max-width: 560px) { .info { grid-template-columns: 1fr; } }
+  .reason { white-space:pre-wrap; background: rgba(10,15,26,.55); border:1px solid var(--border); border-radius:14px; padding:14px; font-size:.95rem; }
+  a.link { color: var(--accent); font-weight:600; }
 
-  /* Cột chi tiết */
-  .detail-col { overflow-y:auto; padding:22px 26px 40px; }
-  .back { display:none; background:none; border:0; color:var(--accent); cursor:pointer; padding:0 0 12px; font-weight:600; }
-  @media (max-width:860px) { .back { display:inline-block; } }
-  .placeholder { height:100%; display:grid; place-items:center; color:var(--muted); text-align:center; }
-  .section { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:14px; }
-  .section h3 { font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 12px; }
-  .dhead { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
-  .dhead h2 { font-size:1.3rem; margin:0; }
-  .dhead .sub { color:var(--muted); font-size:.85rem; margin-top:2px; }
-  .info { display:grid; grid-template-columns:1fr 1fr; gap:12px 18px; }
-  .info div span { display:block; font-size:.76rem; color:var(--muted); }
-  .info div b { font-weight:600; word-break:break-word; }
-  @media (max-width:560px) { .info { grid-template-columns:1fr; } }
-  .reason { white-space:pre-wrap; background:var(--surface-2); padding:12px; border-radius:12px; font-size:.95rem; }
-  a.link { color:var(--accent); }
+  .decide textarea { width:100%; min-height:72px; resize:vertical; background: rgba(10,15,26,.6); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:16px; }
+  .decide textarea:focus { outline:none; border-color:var(--accent); }
+  .decide .hint { color:var(--muted); font-size:.8rem; margin:6px 0 12px; }
+  .btns { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px; }
+  @media (max-width: 560px) { .btns { grid-template-columns: 1fr; } }
 
-  .actions { display:flex; gap:8px; flex-wrap:wrap; }
-  .btn { border:0; border-radius:10px; padding:10px 16px; font-weight:600; cursor:pointer; font-size:.9rem; }
-  .btn:disabled { opacity:.5; cursor:not-allowed; }
-  .btn.ok { background:var(--ok); color:#052e1c; }
-  .btn.bad { background:var(--bad); color:#2a0606; }
-  .btn.primary { background:var(--accent); color:#fff; }
-  .btn.ghost { background:var(--surface-2); color:var(--text); border:1px solid var(--border); }
-  textarea, .field { width:100%; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
-  textarea:focus, .field:focus { outline:none; border-color:var(--accent); }
-  textarea { min-height:70px; resize:vertical; }
+  .chat { display:flex; flex-direction:column; gap:10px; max-height:420px; overflow-y:auto; padding:14px; background: rgba(10,15,26,.55); border:1px solid var(--border); border-radius:14px; margin-bottom:12px; }
+  .row { display:flex; flex-direction:column; max-width:82%; }
+  .row.admin { align-self:flex-end; align-items:flex-end; }
+  .row.player { align-self:flex-start; align-items:flex-start; }
+  .who { font-size:.72rem; color:var(--muted); margin:0 4px 3px; }
+  .bubble { padding:10px 14px; border-radius:16px; white-space:pre-wrap; word-break:break-word; font-size:.94rem; }
+  .row.admin .bubble { background: linear-gradient(135deg, var(--accent), #2f7ed6); color:#fff; border-bottom-right-radius:5px; }
+  .row.player .bubble { background: var(--surface-2); border:1px solid var(--border); border-bottom-left-radius:5px; }
+  .chat .none { margin:auto; color:var(--muted); font-size:.9rem; text-align:center; }
+  .composer { display:flex; gap:8px; }
+  .composer input { flex:1; background: var(--surface); border:1px solid var(--border); border-radius:999px; padding:11px 16px; font-size:16px; }
+  .composer input:focus { outline:none; border-color:var(--accent); }
+  .composer .btn { border-radius:999px; padding:0 20px; }
 
-  /* Hội thoại */
-  .chat { display:flex; flex-direction:column; gap:8px; max-height:380px; overflow-y:auto; padding:4px; margin-bottom:12px; }
-  .bubble { max-width:80%; padding:9px 13px; border-radius:14px; font-size:.92rem; white-space:pre-wrap; word-break:break-word; }
-  .bubble.player { align-self:flex-start; background:var(--surface-2); border:1px solid var(--border); border-bottom-left-radius:4px; }
-  .bubble.admin { align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:4px; }
-  .bubble small { display:block; opacity:.75; font-size:.72rem; margin-bottom:2px; }
-  .reply { display:flex; gap:8px; }
-  .reply .field { flex:1; }
+  .panel.danger-zone { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; border-color: rgba(248,113,113,.3); }
+  .danger-zone p { margin:0; color:var(--muted); font-size:.88rem; max-width:520px; }
 
-  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--surface-2); border:1px solid var(--border); padding:10px 16px; border-radius:12px; font-size:.9rem; opacity:0; pointer-events:none; transition:opacity .2s; }
-  .toast.show { opacity:1; }
-  .err { color:var(--bad); font-size:.9rem; margin-top:10px; }
-  .btn.danger { background:transparent; color:var(--bad); border:1px solid var(--bad); }
-  .btn.danger:hover { background:rgba(248,113,113,.12); }
-  .danger-zone { border-color:rgba(248,113,113,.35); }
-  .danger-zone p { color:var(--muted); font-size:.88rem; margin:0 0 12px; }
-
-  /* Tối ưu điện thoại */
-  input, textarea, select { font-size:16px; }
-  @media (max-width:860px) {
-    header.top { padding:10px 14px; padding-top:calc(10px + env(safe-area-inset-top, 0px)); }
-    .stats { grid-template-columns:repeat(4,1fr); gap:6px; padding:10px; }
-    .stat { padding:8px 4px; border-radius:10px; }
-    .stat b { font-size:1.05rem; }
-    .stat span { font-size:.66rem; }
-    .search { padding:0 10px 10px; }
-    .item { padding:14px; }
-    .items { padding:0 8px calc(14px + env(safe-area-inset-bottom, 0px)); }
-    .detail-col { padding:12px 14px calc(40px + env(safe-area-inset-bottom, 0px)); }
-    .dhead h2 { font-size:1.15rem; }
-    .section { padding:14px; border-radius:14px; }
-    .btn { min-height:44px; padding:11px 14px; }
-    .actions .btn { flex:1 1 auto; }
-    .chat { max-height:50vh; }
-    .reply .btn { min-width:72px; }
-    .list-col { border-right:0; }
-    .layout { min-height:calc(100vh - 57px); }
-    .toast { bottom:calc(20px + env(safe-area-inset-bottom, 0px)); width:calc(100% - 40px); text-align:center; }
-  }
-  @media (max-width:420px) {
-    .info { grid-template-columns:1fr; }
-    .stat span { font-size:.6rem; }
-  }
+  .toast { position:fixed; left:50%; bottom: calc(20px + env(safe-area-inset-bottom,0px)); transform: translateX(-50%) translateY(20px); background: var(--surface-2); border:1px solid var(--border); padding:10px 16px; border-radius:12px; font-size:.9rem; opacity:0; pointer-events:none; transition: opacity .2s, transform .2s; max-width: calc(100% - 32px); text-align:center; }
+  .toast.show { opacity:1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
 
-<!-- Đăng nhập -->
+<!-- Đăng nhập admin -->
 <div id="loginView" class="login">
-  <div class="login-box">
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="lock">🔐</div>
     <h1>Quản lý kháng cáo</h1>
-    <p>Nhập mã admin của bạn để vào trang quản lý.</p>
-    <input id="pw" class="field" type="password" placeholder="Mã admin" autocomplete="off">
-    <div style="margin-top:14px"><button class="btn primary" id="loginBtn" style="width:100%">Đăng nhập</button></div>
-    <p id="loginErr" class="err"></p>
-  </div>
+    <p>Nhập mã admin để vào trang quản lý.</p>
+    <input id="code" class="field-input" type="password" placeholder="Mã admin" autocomplete="off" required>
+    <div style="margin-top:14px"><button class="btn primary block" type="submit">Đăng nhập</button></div>
+    <p class="err" id="loginErr"></p>
+  </form>
 </div>
 
 <!-- Trang quản lý -->
-<div id="appView" class="hidden">
-  <header class="top">
-    <h1>Quản lý kháng cáo</h1>
-    <div style="display:flex;gap:12px;align-items:center">
-      <span class="live" id="whoami">Tự cập nhật</span>
-      <button class="btn ghost" id="logoutBtn" style="padding:7px 12px">Thoát</button>
+<div id="appView" class="app hidden">
+  <header class="topbar">
+    <div class="title">
+      <img src="favicon.png" alt="">
+      <div>
+        <h1>Quản lý kháng cáo</h1>
+        <div class="who" id="whoami">Admin</div>
+      </div>
+    </div>
+    <div class="right">
+      <span class="live">Tự cập nhật</span>
+      <button class="btn small ghost" id="logoutBtn" type="button">Thoát</button>
     </div>
   </header>
 
-  <div class="layout" id="layout">
-    <aside class="list-col">
-      <div class="stats">
-        <div class="stat active" data-filter="pending"><b id="cPending">0</b><span>Chờ xử lý</span></div>
-        <div class="stat" data-filter="approved"><b id="cApproved">0</b><span>Chấp nhận</span></div>
-        <div class="stat" data-filter="rejected"><b id="cRejected">0</b><span>Từ chối</span></div>
-        <div class="stat" data-filter="all"><b id="cAll">0</b><span>Tất cả</span></div>
+  <div class="main" id="main">
+    <aside class="list-pane">
+      <div class="summary">
+        <div class="sum pending on" data-f="pending"><b id="cP">0</b><span>Chờ xử lý</span></div>
+        <div class="sum approved" data-f="approved"><b id="cA">0</b><span>Chấp nhận</span></div>
+        <div class="sum rejected" data-f="rejected"><b id="cR">0</b><span>Từ chối</span></div>
+        <div class="sum" data-f="all"><b id="cAll">0</b><span>Tất cả</span></div>
       </div>
-      <div class="search"><input id="search" placeholder="Tìm theo tên hoặc ID..."></div>
+      <div class="search"><input id="search" type="search" placeholder="Tìm theo tên hoặc ID..."></div>
       <div class="items" id="items"></div>
     </aside>
 
-    <main class="detail-col" id="detail">
-      <div class="placeholder">Chọn một đơn ở bên trái để xem chi tiết.</div>
+    <main class="detail-pane" id="detail">
+      <div class="placeholder"><div><b>Chọn một đơn</b>Bấm vào đơn bên trái để xem chi tiết và trả lời người chơi.</div></div>
     </main>
   </div>
 </div>
@@ -169,246 +188,243 @@
 <div id="toast" class="toast"></div>
 
 <script>
-let PASSWORD = "";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmt = d => new Date(d).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
+const LABEL = { pending: "Chờ xử lý", approved: "Đã chấp nhận", rejected: "Đã từ chối" };
+
 let appeals = [];
 let filter = "pending";
+let query = "";
 let selectedId = null;
-let search = "";
-let pollTimer = null;
-let replyDraft = "";
-let lastKey = "";
-
-const LABEL = { pending: "Chờ xử lý", approved: "Đã chấp nhận", rejected: "Đã từ chối" };
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const fmt = d => new Date(d).toLocaleString("vi-VN");
+let detailKey = "";
+let draft = "";
+let timer = null;
 
 function toast(msg) {
-  const t = document.getElementById("toast");
+  const t = $("toast");
   t.textContent = msg; t.classList.add("show");
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
-async function api(path, opts = {}) {
-  const res = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", ...(opts.headers || {}) }, credentials: "same-origin" });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) { const e = new Error(data.error || "Lỗi " + res.status); e.status = res.status; throw e; }
-  return data;
+async function api(path, body) {
+  const r = await fetch(path, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: "same-origin",
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(d.error || "Lỗi " + r.status); e.status = r.status; throw e; }
+  return d;
 }
 
+// ---------- Đăng nhập ----------
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("loginErr"); err.textContent = "";
+  try {
+    const d = await api("/api/admin/login", { code: $("code").value.trim() });
+    $("code").value = "";
+    $("whoami").textContent = "Admin: " + d.name;
+    await fetchAll();
+    showApp();
+  } catch (ex) { err.textContent = ex.message; }
+});
+
+$("logoutBtn").addEventListener("click", () => {
+  fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => {});
+  clearInterval(timer);
+  appeals = []; selectedId = null; detailKey = "";
+  $("appView").classList.add("hidden");
+  $("loginView").classList.remove("hidden");
+});
+
+function showApp() {
+  $("loginView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  api("/api/admin/me").then(d => { if (d.name) $("whoami").textContent = "Admin: " + d.name; }).catch(() => {});
+  render();
+  clearInterval(timer);
+  timer = setInterval(() => fetchAll().catch(() => {}), 5000);
+}
+
+// ---------- Dữ liệu ----------
 async function fetchAll() {
   const { appeals: list } = await api("/api/admin/appeals");
   appeals = list;
-  const key = JSON.stringify(list.map(a => [a.id, a.status, a.note, (a.messages || []).length]));
-  if (key !== lastKey) { lastKey = key; render(); }
-}
-
-function counts() {
-  const c = { pending: 0, approved: 0, rejected: 0 };
-  appeals.forEach(a => c[a.status] = (c[a.status] || 0) + 1);
-  document.getElementById("cPending").textContent = c.pending;
-  document.getElementById("cApproved").textContent = c.approved;
-  document.getElementById("cRejected").textContent = c.rejected;
-  document.getElementById("cAll").textContent = appeals.length;
+  render();
 }
 
 function visible() {
-  const q = search.trim().toLowerCase();
-  return appeals.filter(a => (filter === "all" || a.status === filter) &&
-    (!q || (a.name || "").toLowerCase().includes(q) || (a.uid || "").toLowerCase().includes(q)));
+  const q = query.trim().toLowerCase();
+  return appeals
+    .filter(a => filter === "all" || a.status === filter)
+    .filter(a => !q || (a.name || "").toLowerCase().includes(q) || (a.uid || "").toLowerCase().includes(q));
+}
+
+function render() {
+  const c = { pending: 0, approved: 0, rejected: 0 };
+  appeals.forEach(a => { c[a.status] = (c[a.status] || 0) + 1; });
+  $("cP").textContent = c.pending; $("cA").textContent = c.approved;
+  $("cR").textContent = c.rejected; $("cAll").textContent = appeals.length;
+  document.querySelectorAll(".sum").forEach(el => el.classList.toggle("on", el.dataset.f === filter));
+  renderList();
+  renderDetail();
+  $("main").classList.toggle("open", !!selectedId);
 }
 
 function renderList() {
   const list = visible();
-  const box = document.getElementById("items");
-  if (!list.length) { box.innerHTML = '<div class="empty">Không có đơn nào trong mục này.</div>'; return; }
-  box.innerHTML = list.map(a => `
-    <button class="item ${a.id === selectedId ? "selected" : ""}" data-id="${esc(a.id)}">
-      <div class="row1"><span class="name">${esc(a.name)}</span><span class="tag ${esc(a.status)}">${LABEL[a.status] || esc(a.status)}</span></div>
-      <div class="meta">${esc(a.type)} · ${esc(a.date)} · ${(a.messages || []).length} tin nhắn</div>
-    </button>`).join("");
+  $("items").innerHTML = list.length ? list.map(a => `
+    <button class="item ${esc(a.status)} ${a.id === selectedId ? "on" : ""}" data-id="${esc(a.id)}" type="button">
+      <div class="r1"><span class="nm">${esc(a.name)}</span><span class="tag ${esc(a.status)}">${LABEL[a.status] || esc(a.status)}</span></div>
+      <div class="mt">${esc(a.type)} · ${esc(a.date)} · ${(a.messages || []).length} tin nhắn</div>
+    </button>`).join("") : '<div class="empty">Không có đơn nào trong mục này.</div>';
 }
 
 function renderDetail() {
   const a = appeals.find(x => x.id === selectedId);
-  const layout = document.getElementById("layout");
-  layout.classList.toggle("detail-open", !!a);
-  const box = document.getElementById("detail");
-  if (!a) { box.innerHTML = '<div class="placeholder">Chọn một đơn ở bên trái để xem chi tiết.</div>'; return; }
+  const box = $("detail");
+  if (!a) {
+    detailKey = "";
+    box.innerHTML = '<div class="placeholder"><div><b>Chọn một đơn</b>Bấm vào đơn bên trái để xem chi tiết và trả lời người chơi.</div></div>';
+    return;
+  }
+  const key = JSON.stringify([a.id, a.status, a.note, (a.messages || []).length]);
+  if (key === detailKey) return;
+  const keepNote = ($("noteInput") || {}).value;
+  const keepReply = ($("replyInput") || {}).value ?? draft;
+  detailKey = key;
 
   const msgs = (a.messages || []).map(m => `
-    <div class="bubble ${m.from === "admin" ? "admin" : "player"}">
-      <small>${m.from === "admin" ? "Admin" : "Người chơi"} · ${fmt(m.at)}</small>${esc(m.text)}
-    </div>`).join("") || '<div class="empty" style="padding:18px">Chưa có tin nhắn.</div>';
+    <div class="row ${m.from === "admin" ? "admin" : "player"}">
+      <span class="who">${m.from === "admin" ? "Admin" : "Người chơi"} · ${fmt(m.at)}</span>
+      <div class="bubble">${esc(m.text)}</div>
+    </div>`).join("") || '<div class="none">Chưa có tin nhắn trong đơn này.</div>';
 
   box.innerHTML = `
-    <button class="back" id="backBtn">← Quay lại danh sách</button>
-    <div class="dhead">
+    <button class="back" id="backBtn" type="button">← Danh sách đơn</button>
+    <div class="head">
       <div>
         <h2>${esc(a.name)}</h2>
         <div class="sub">Gửi lúc ${fmt(a.createdAt)}</div>
       </div>
-      <span class="tag ${esc(a.status)}" style="font-size:.85rem;padding:6px 14px">${LABEL[a.status] || esc(a.status)}</span>
+      <span class="tag ${esc(a.status)}">${LABEL[a.status] || esc(a.status)}</span>
     </div>
 
-    <div class="section">
-      <h3>Thông tin</h3>
+    <div class="panel">
+      <h4>Thông tin đơn</h4>
       <div class="info">
         <div><span>ID / UUID</span><b>${esc(a.uid || "Không có")}</b></div>
         <div><span>Loại xử phạt</span><b>${esc(a.type)}</b></div>
         <div><span>Ngày bị xử phạt</span><b>${esc(a.date)}</b></div>
-        <div><span>Tài khoản</span><b>${esc(a.owner || "(đơn cũ)")}</b></div>
         <div><span>Liên hệ</span><b>${esc(a.contact)}</b></div>
-        <div style="grid-column:1/-1"><span>Bằng chứng</span>${a.proof ? `<a class="link" href="${esc(a.proof)}" target="_blank" rel="noopener">Mở link bằng chứng</a>` : "<b>Không có</b>"}</div>
+        <div><span>Tài khoản gửi</span><b>${esc(a.owner || "Đơn cũ, không có")}</b></div>
+        <div><span>Bằng chứng</span>${a.proof ? `<a class="link" href="${esc(a.proof)}" target="_blank" rel="noopener">Mở link</a>` : "<b>Không có</b>"}</div>
       </div>
     </div>
 
-    <div class="section">
-      <h3>Lý do kháng cáo</h3>
+    <div class="panel">
+      <h4>Lý do kháng cáo</h4>
       <div class="reason">${esc(a.reason)}</div>
     </div>
 
-    <div class="section">
-      <h3>Quyết định</h3>
-      <textarea id="noteInput" placeholder="Ghi chú phản hồi cho người chơi (không bắt buộc)">${esc(a.note)}</textarea>
-      <div class="actions" style="margin-top:10px">
-        <button class="btn ok" data-status="approved">Chấp nhận</button>
-        <button class="btn bad" data-status="rejected">Từ chối</button>
-        <button class="btn ghost" data-status="pending">Đặt lại chờ xử lý</button>
+    <div class="panel decide">
+      <h4>Quyết định</h4>
+      <textarea id="noteInput" placeholder="Ghi chú phản hồi cho người chơi (không bắt buộc)">${esc(keepNote ?? a.note)}</textarea>
+      <div class="hint">Ghi chú này người chơi sẽ thấy ở phần trạng thái đơn.</div>
+      <div class="btns">
+        <button class="btn ok" data-status="approved" type="button">Chấp nhận</button>
+        <button class="btn bad" data-status="rejected" type="button">Từ chối</button>
+        <button class="btn ghost" data-status="pending" type="button">Đặt lại chờ xử lý</button>
       </div>
     </div>
 
-    <div class="section">
-      <h3>Hội thoại với người chơi</h3>
+    <div class="panel">
+      <h4>Trao đổi với người chơi</h4>
       <div class="chat" id="chatBox">${msgs}</div>
-      <div class="reply">
-        <input class="field" id="replyInput" maxlength="1000" placeholder="Nhắn cho người chơi...">
-        <button class="btn primary" id="sendBtn">Gửi</button>
+      <div class="composer">
+        <input id="replyInput" maxlength="1000" placeholder="Nhắn cho người chơi..." autocomplete="off">
+        <button class="btn primary" id="sendBtn" type="button">Gửi</button>
       </div>
     </div>
 
-    <div class="section danger-zone">
-      <h3>Xoá đơn</h3>
-      <p>Xoá vĩnh viễn đơn này và toàn bộ hội thoại. Không thể hoàn tác.</p>
-      <button class="btn danger" id="deleteBtn">Xoá kháng cáo</button>
+    <div class="panel danger-zone">
+      <div>
+        <h4 style="margin-bottom:6px">Xoá đơn</h4>
+        <p>Xoá vĩnh viễn đơn và toàn bộ hội thoại. Không thể khôi phục.</p>
+      </div>
+      <button class="btn danger" id="deleteBtn" type="button">Xoá kháng cáo</button>
     </div>`;
 
-  const r = document.getElementById("replyInput");
-  r.value = replyDraft;
-  const cb = document.getElementById("chatBox");
-  cb.scrollTop = cb.scrollHeight;
+  $("replyInput").value = keepReply;
+  const cb = $("chatBox"); cb.scrollTop = cb.scrollHeight;
 }
 
-function render() { counts(); renderList(); renderDetail(); }
-
-async function updateStatus(status) {
+// ---------- Thao tác ----------
+async function setStatus(status) {
   const a = appeals.find(x => x.id === selectedId);
   if (!a) return;
-  const note = (document.getElementById("noteInput") || {}).value || "";
   try {
-    await api("/api/admin/update", { method: "POST", body: JSON.stringify({ id: a.id, status, note }) });
+    await api("/api/admin/update", { id: a.id, status, note: $("noteInput") ? $("noteInput").value : "" });
     toast("Đã cập nhật: " + LABEL[status]);
-    lastKey = "";
+    detailKey = "";
     await fetchAll();
   } catch (e) { toast(e.message); }
 }
 
 async function sendReply() {
-  const input = document.getElementById("replyInput");
+  const input = $("replyInput");
   const text = input.value.trim();
   if (!text || !selectedId) return;
   try {
-    await api("/api/admin/message", { method: "POST", body: JSON.stringify({ id: selectedId, text }) });
-    replyDraft = "";
-    input.value = "";
-    lastKey = "";
+    await api("/api/admin/message", { id: selectedId, text });
+    draft = ""; input.value = "";
+    detailKey = "";
     await fetchAll();
   } catch (e) { toast(e.message); }
 }
 
-async function deleteAppeal() {
+async function removeAppeal() {
   const a = appeals.find(x => x.id === selectedId);
   if (!a) return;
-  if (!confirm(`Xoá đơn kháng cáo của "${a.name}"?\nToàn bộ hội thoại sẽ bị xoá và không thể khôi phục.`)) return;
+  if (!confirm(`Xoá đơn của "${a.name}"?\nToàn bộ hội thoại sẽ bị xoá và không thể khôi phục.`)) return;
   try {
-    await api("/api/admin/delete", { method: "POST", body: JSON.stringify({ id: a.id }) });
+    await api("/api/admin/delete", { id: a.id });
     toast("Đã xoá đơn");
-    selectedId = null;
-    replyDraft = "";
-    lastKey = "";
+    selectedId = null; detailKey = ""; draft = "";
     await fetchAll();
   } catch (e) { toast(e.message); }
 }
 
-// Sự kiện
-document.getElementById("loginBtn").addEventListener("click", login);
-document.getElementById("pw").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
-
-async function login() {
-  const code = document.getElementById("pw").value.trim();
-  const err = document.getElementById("loginErr");
-  err.textContent = "";
-  try {
-    const r = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || "Đăng nhập thất bại");
-    document.getElementById("pw").value = "";
-    await fetchAll();
-    showApp();
-  } catch (e) {
-    err.textContent = e.message;
-  }
-}
-
-function showApp() {
-  fetch("/api/admin/me", { credentials: "same-origin" }).then(r => r.json()).then(d => {
-    if (d.name) document.getElementById("whoami").textContent = "Admin: " + d.name;
-  }).catch(() => {});
-  document.getElementById("loginView").classList.add("hidden");
-  document.getElementById("appView").classList.remove("hidden");
-  render();
-  clearInterval(pollTimer);
-  pollTimer = setInterval(() => fetchAll().catch(() => {}), 4000);
-}
-
-document.getElementById("logoutBtn").addEventListener("click", () => {
-  fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
-  PASSWORD = ""; appeals = []; selectedId = null; lastKey = "";
-  clearInterval(pollTimer);
-  document.getElementById("appView").classList.add("hidden");
-  document.getElementById("loginView").classList.remove("hidden");
-  document.getElementById("pw").value = "";
-});
-
-document.querySelectorAll(".stat").forEach(el => el.addEventListener("click", () => {
-  filter = el.dataset.filter;
-  document.querySelectorAll(".stat").forEach(x => x.classList.toggle("active", x === el));
-  renderList();
-}));
-
-document.getElementById("search").addEventListener("input", e => { search = e.target.value; renderList(); });
-
-document.getElementById("items").addEventListener("click", e => {
-  const btn = e.target.closest(".item");
-  if (!btn) return;
-  selectedId = btn.dataset.id;
-  replyDraft = "";
+// ---------- Sự kiện ----------
+$("items").addEventListener("click", e => {
+  const b = e.target.closest(".item");
+  if (!b) return;
+  selectedId = b.dataset.id; detailKey = ""; draft = "";
   render();
 });
 
-document.getElementById("detail").addEventListener("click", e => {
-  if (e.target.closest("#backBtn")) { selectedId = null; render(); return; }
-  if (e.target.closest("#deleteBtn")) { deleteAppeal(); return; }
+document.querySelector(".summary").addEventListener("click", e => {
+  const el = e.target.closest(".sum");
+  if (!el) return;
+  filter = el.dataset.f;
+  render();
+});
+
+$("search").addEventListener("input", e => { query = e.target.value; renderList(); });
+
+$("detail").addEventListener("click", e => {
+  if (e.target.closest("#backBtn")) { selectedId = null; detailKey = ""; render(); return; }
+  if (e.target.closest("#deleteBtn")) { removeAppeal(); return; }
+  if (e.target.closest("#sendBtn")) { sendReply(); return; }
   const st = e.target.closest("button[data-status]");
-  if (st) { updateStatus(st.dataset.status); return; }
-  if (e.target.closest("#sendBtn")) sendReply();
+  if (st) setStatus(st.dataset.status);
 });
 
-document.getElementById("detail").addEventListener("input", e => {
-  if (e.target.id === "replyInput") replyDraft = e.target.value;
-});
-document.getElementById("detail").addEventListener("keydown", e => {
-  if (e.target.id === "replyInput" && e.key === "Enter") sendReply();
-});
+$("detail").addEventListener("input", e => { if (e.target.id === "replyInput") draft = e.target.value; });
+$("detail").addEventListener("keydown", e => { if (e.target.id === "replyInput" && e.key === "Enter") sendReply(); });
 
 // Giữ đăng nhập nếu phiên còn hiệu lực
 fetchAll().then(showApp).catch(() => {});
