@@ -27,6 +27,13 @@
   .reason { white-space:pre-wrap; background:var(--surface-2); padding:10px; border-radius:10px; margin:8px 0; }
   .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
   .err { color:var(--bad); margin-top:8px; }
+  .chat { display:grid; gap:8px; margin:10px 0; max-height:260px; overflow-y:auto; }
+  .bubble { max-width:80%; padding:8px 12px; border-radius:12px; font-size:.92rem; white-space:pre-wrap; word-break:break-word; }
+  .bubble.player { justify-self:start; background:var(--surface-2); border:1px solid var(--border); }
+  .bubble.admin { justify-self:end; background:var(--accent); color:#fff; }
+  .bubble small { display:block; opacity:.7; font-size:.72rem; margin-bottom:2px; }
+  .reply { display:flex; gap:8px; margin-top:8px; }
+  .reply input { flex:1; }
   @media (max-width:600px) { .grid { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -90,6 +97,15 @@ async function loadList() {
           <div><b>Bằng chứng:</b> ${a.proof ? `<a href="${esc(a.proof)}" target="_blank" rel="noopener" style="color:var(--accent)">Mở link</a>` : "(không có)"}</div>
         </div>
         <div class="reason">${esc(a.reason)}</div>
+        <div class="chat">${(a.messages || []).map(m => `
+          <div class="bubble ${m.from === "admin" ? "admin" : "player"}">
+            <small>${m.from === "admin" ? "Admin" : "Người chơi"} · ${new Date(m.at).toLocaleString("vi-VN")}</small>${esc(m.text)}
+          </div>`).join("") || '<p class="muted">Chưa có tin nhắn.</p>'}
+        </div>
+        <div class="reply">
+          <input class="reply-text" maxlength="1000" placeholder="Nhắn cho người chơi...">
+          <button class="gray" data-reply>Gửi</button>
+        </div>
         <textarea class="note" placeholder="Ghi chú phản hồi cho người chơi (không bắt buộc)">${esc(a.note)}</textarea>
         <div class="actions">
           <button class="ok" data-status="approved">Chấp nhận</button>
@@ -117,6 +133,22 @@ document.getElementById("loginBtn").addEventListener("click", async () => {
 });
 
 document.getElementById("list").addEventListener("click", async e => {
+  const replyBtn = e.target.closest("button[data-reply]");
+  if (replyBtn) {
+    const card = replyBtn.closest(".card");
+    const input = card.querySelector(".reply-text");
+    const text = input.value.trim();
+    if (!text) return;
+    replyBtn.disabled = true;
+    try {
+      await api("/api/admin/message", { method: "POST", body: JSON.stringify({ id: card.dataset.id, text }) });
+      loadList();
+    } catch (err) {
+      alert(err.message);
+      replyBtn.disabled = false;
+    }
+    return;
+  }
   const btn = e.target.closest("button[data-status]");
   if (!btn) return;
   const card = btn.closest(".card");

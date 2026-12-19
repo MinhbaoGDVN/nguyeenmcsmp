@@ -169,6 +169,19 @@
   .appeal textarea { min-height: 110px; resize: vertical; }
   .appeal .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   @media (max-width: 600px) { .appeal .row { grid-template-columns: 1fr; } }
+  .chat-box { margin-top: 16px; display: grid; gap: 8px; max-height: 340px; overflow-y: auto; padding: 4px; }
+  .bubble { max-width: 82%; padding: 9px 12px; border-radius: 12px; font-size: .93rem; white-space: pre-wrap; word-break: break-word; }
+  .bubble.player { justify-self: end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+  .bubble.admin { justify-self: start; background: var(--surface-2); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+  .bubble small { display: block; opacity: .7; font-size: .72rem; margin-bottom: 2px; }
+  .status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; margin-top: 8px; }
+  .status.pending { background: rgba(251,191,36,.15); color: #fbbf24; }
+  .status.approved { background: rgba(52,211,153,.15); color: #34d399; }
+  .status.rejected { background: rgba(248,113,113,.15); color: #f87171; }
+  .ticket { margin-top: 10px; background: var(--surface-2); border: 1px dashed var(--accent); border-radius: 10px; padding: 10px 12px; font-size: .9rem; }
+  .ticket code { color: var(--accent); word-break: break-all; }
+  .reply-row { display: flex; gap: 8px; margin-top: 10px; }
+  .reply-row input { flex: 1; }
   .appeal .note { color: var(--muted); font-size: 0.88rem; margin-top: 12px; }
   footer { margin-top: 20px; padding: 26px 0 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.92rem; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 9%, var(--surface))); }
   .foot { display: grid; gap: 26px; text-align: left; }
@@ -386,6 +399,17 @@
           <div class="btns" style="margin-top:20px;justify-content:flex-start"><button class="btn primary" type="submit">Gửi kháng cáo</button></div>
           <p class="note" id="appealMsg">Đơn sẽ được gửi tới admin. Bạn cũng có thể gửi trực tiếp trong <strong>#『❗』smp-help</strong> trên Discord.</p>
         </form>
+      </div>
+      <div class="card" id="trackCard" style="margin-top:16px">
+        <h3>Tra cứu và chat với admin</h3>
+        <p class="note" style="margin-top:4px">Nhập mã kháng cáo và mã tra cứu bạn đã nhận khi gửi đơn.</p>
+        <div class="row" style="margin-top:8px">
+          <div><label>Mã kháng cáo</label><input id="tId" placeholder="Ví dụ: lx3k9a2b"></div>
+          <div><label>Mã tra cứu</label><input id="tToken" placeholder="Mã tra cứu"></div>
+        </div>
+        <div class="btns" style="margin-top:14px;justify-content:flex-start"><button class="btn primary" type="button" id="trackBtn">Xem trạng thái</button></div>
+        <p id="trackErr" class="note" style="color:#f87171"></p>
+        <div id="trackBox"></div>
       </div>
     </div>
   </section>
@@ -634,13 +658,72 @@ document.getElementById("appealForm").addEventListener("submit", async e => {
     const res = await fetch("/api/appeal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "Gửi thất bại");
+    document.getElementById("tId").value = data.id;
+    document.getElementById("tToken").value = data.token;
     f.reset();
-    msg.textContent = "Đã gửi kháng cáo. Admin sẽ phản hồi sớm nhất.";
+    msg.innerHTML = '<span class="ticket">Đã gửi kháng cáo. <b>Lưu lại 2 mã này</b> để xem trạng thái và chat với admin:<br>Mã kháng cáo: <code></code><br>Mã tra cứu: <code></code></span>';
+    const codes = msg.querySelectorAll("code");
+    codes[0].textContent = data.id;
+    codes[1].textContent = data.token;
   } catch (err) {
     msg.textContent = err.message + ". Bạn có thể gửi trong #『❗』smp-help trên Discord.";
   } finally {
     btn.disabled = false;
   }
+});
+
+const trackState = { id: "", token: "" };
+const STATUS_TEXT = { pending: "Đang chờ xử lý", approved: "Đã được chấp nhận", rejected: "Đã bị từ chối" };
+const escHtml = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+async function postJson(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Lỗi, thử lại sau");
+  return d;
+}
+
+function renderTrack(a) {
+  const msgs = (a.messages || []).map(m => `
+    <div class="bubble ${m.from === "admin" ? "admin" : "player"}">
+      <small>${m.from === "admin" ? "Admin" : "Bạn"} · ${new Date(m.at).toLocaleString("vi-VN")}</small>
+      ${escHtml(m.text)}
+    </div>`).join("") || '<p class="note">Chưa có tin nhắn nào.</p>';
+  document.getElementById("trackBox").innerHTML = `
+    <div style="margin-top:14px">
+      <strong>Đơn của ${escHtml(a.type)} (${escHtml(a.date)})</strong><br>
+      <span class="status ${escHtml(a.status)}">${STATUS_TEXT[a.status] || escHtml(a.status)}</span>
+      ${a.note ? `<p class="note" style="margin-top:8px"><b>Phản hồi từ admin:</b> ${escHtml(a.note)}</p>` : ""}
+    </div>
+    <div class="chat-box">${msgs}</div>
+    <div class="reply-row">
+      <input id="chatInput" maxlength="1000" placeholder="Nhắn cho admin...">
+      <button class="btn primary" type="button" id="chatSend">Gửi</button>
+    </div>`;
+}
+
+document.getElementById("trackBtn").addEventListener("click", async () => {
+  const id = document.getElementById("tId").value.trim();
+  const token = document.getElementById("tToken").value.trim();
+  const err = document.getElementById("trackErr");
+  err.textContent = "";
+  try {
+    const d = await postJson("/api/appeal-status", { id, token });
+    trackState.id = id; trackState.token = token;
+    renderTrack(d.appeal);
+  } catch (e) { err.textContent = e.message; }
+});
+
+document.getElementById("trackBox").addEventListener("click", async e => {
+  if (!e.target.closest("#chatSend")) return;
+  const input = document.getElementById("chatInput");
+  const text = input.value.trim();
+  if (!text) return;
+  const err = document.getElementById("trackErr");
+  try {
+    const d = await postJson("/api/appeal-message", { id: trackState.id, token: trackState.token, text });
+    renderTrack(d.appeal);
+  } catch (ex) { err.textContent = ex.message; }
 });
 
 setLang("vi");
