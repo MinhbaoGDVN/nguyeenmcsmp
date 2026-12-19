@@ -43,7 +43,7 @@ git push -u origin main
 if errorlevel 1 (
   echo.
   echo [INFO] Push bi tu choi, dang keo ban moi nhat ve roi thu lai...
-  git pull origin main --rebase --allow-unrelated-histories
+  git pull origin main --rebase --allow-unrelated-histories -X theirs
   if errorlevel 1 (
     echo [LOI] Co xung dot. Sua file bi xung dot roi chay lai file nay.
     pause
