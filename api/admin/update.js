@@ -4,7 +4,7 @@ import { isAdmin } from "../../lib/auth.js";
 const STATUSES = ["pending", "approved", "rejected"];
 
 export default async function handler(req, res) {
-  if (!isAdmin(req)) return res.status(401).json({ error: "Sai mật khẩu" });
+  if (!(await isAdmin(req))) return res.status(401).json({ error: "Bạn không có quyền admin" });
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   const { id, status, note } = req.body || {};
