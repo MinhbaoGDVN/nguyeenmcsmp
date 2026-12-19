@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quản lý kháng cáo | NguyeenMC SMP</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root { --bg:#0a0f1a; --surface:#121a2a; --surface-2:#1a2540; --text:#eef3ff; --muted:#9fb0cc; --accent:#3b9cff; --border:#22304d; --ok:#34d399; --bad:#f87171; --warn:#fbbf24; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, system-ui, sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 1.4rem; margin: 8px 0 16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:14px; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  input, textarea, select { width:100%; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font:inherit; }
+  textarea { min-height:70px; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:10px; padding:9px 14px; font:600 .9rem Inter, system-ui, sans-serif; cursor:pointer; }
+  button.ok { background:var(--ok); color:#052e1c; } button.bad { background:var(--bad); color:#2a0606; } button.gray { background:var(--surface-2); color:var(--text); border:1px solid var(--border); }
+  .tag { display:inline-block; padding:2px 10px; border-radius:999px; font-size:.8rem; font-weight:600; }
+  .pending { background:rgba(251,191,36,.15); color:var(--warn); }
+  .approved { background:rgba(52,211,153,.15); color:var(--ok); }
+  .rejected { background:rgba(248,113,113,.15); color:var(--bad); }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:6px 16px; margin:10px 0; font-size:.94rem; }
+  .grid b { color:var(--muted); font-weight:600; }
+  .reason { white-space:pre-wrap; background:var(--surface-2); padding:10px; border-radius:10px; margin:8px 0; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .err { color:var(--bad); margin-top:8px; }
+  @media (max-width:600px) { .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Quản lý kháng cáo</h1>
+
+  <div id="login" class="card">
+    <p class="muted">Nhập mật khẩu admin để xem đơn.</p>
+    <input id="pw" type="password" placeholder="Mật khẩu admin" autocomplete="current-password">
+    <div class="actions"><button id="loginBtn">Đăng nhập</button></div>
+    <p id="loginErr" class="err"></p>
+  </div>
+
+  <div id="panel" style="display:none">
+    <div class="actions" style="margin-bottom:12px">
+      <select id="filter" style="width:auto">
+        <option value="all">Tất cả</option>
+        <option value="pending" selected>Chờ xử lý</option>
+        <option value="approved">Đã chấp nhận</option>
+        <option value="rejected">Đã từ chối</option>
+      </select>
+      <button class="gray" id="reload">Tải lại</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+let PASSWORD = "";
+const LABEL = { pending: "Chờ xử lý", approved: "Đã chấp nhận", rejected: "Đã từ chối" };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", "x-admin-password": PASSWORD, ...(opts.headers || {}) } });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Lỗi " + res.status);
+  return data;
+}
+
+async function loadList() {
+  const list = document.getElementById("list");
+  list.innerHTML = '<p class="muted">Đang tải...</p>';
+  try {
+    const { appeals } = await api("/api/admin/appeals");
+    const f = document.getElementById("filter").value;
+    const shown = appeals.filter(a => f === "all" || a.status === f);
+    if (!shown.length) { list.innerHTML = '<p class="muted">Không có đơn nào.</p>'; return; }
+    list.innerHTML = shown.map(a => `
+      <div class="card" data-id="${esc(a.id)}">
+        <div class="actions" style="justify-content:space-between;margin:0">
+          <strong>${esc(a.name)}</strong>
+          <span class="tag ${esc(a.status)}">${LABEL[a.status] || esc(a.status)}</span>
+        </div>
+        <div class="grid">
+          <div><b>ID / UUID:</b> ${esc(a.uid || "(không có)")}</div>
+          <div><b>Loại xử phạt:</b> ${esc(a.type)}</div>
+          <div><b>Ngày xử phạt:</b> ${esc(a.date)}</div>
+          <div><b>Liên hệ:</b> ${esc(a.contact)}</div>
+          <div><b>Gửi lúc:</b> ${new Date(a.createdAt).toLocaleString("vi-VN")}</div>
+          <div><b>Bằng chứng:</b> ${a.proof ? `<a href="${esc(a.proof)}" target="_blank" rel="noopener" style="color:var(--accent)">Mở link</a>` : "(không có)"}</div>
+        </div>
+        <div class="reason">${esc(a.reason)}</div>
+        <textarea class="note" placeholder="Ghi chú phản hồi cho người chơi (không bắt buộc)">${esc(a.note)}</textarea>
+        <div class="actions">
+          <button class="ok" data-status="approved">Chấp nhận</button>
+          <button class="bad" data-status="rejected">Từ chối</button>
+          <button class="gray" data-status="pending">Đặt lại chờ xử lý</button>
+        </div>
+      </div>`).join("");
+  } catch (e) {
+    list.innerHTML = `<p class="err">${esc(e.message)}</p>`;
+  }
+}
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  PASSWORD = document.getElementById("pw").value;
+  document.getElementById("loginErr").textContent = "";
+  try {
+    await api("/api/admin/appeals");
+    document.getElementById("login").style.display = "none";
+    document.getElementById("panel").style.display = "block";
+    loadList();
+  } catch (e) {
+    PASSWORD = "";
+    document.getElementById("loginErr").textContent = e.message;
+  }
+});
+
+document.getElementById("list").addEventListener("click", async e => {
+  const btn = e.target.closest("button[data-status]");
+  if (!btn) return;
+  const card = btn.closest(".card");
+  const note = card.querySelector(".note").value;
+  btn.disabled = true;
+  try {
+    await api("/api/admin/update", { method: "POST", body: JSON.stringify({ id: card.dataset.id, status: btn.dataset.status, note }) });
+    loadList();
+  } catch (err) {
+    alert(err.message);
+    btn.disabled = false;
+  }
+});
+
+document.getElementById("filter").addEventListener("change", loadList);
+document.getElementById("reload").addEventListener("click", loadList);
+</script>
+</body>
+</html>
