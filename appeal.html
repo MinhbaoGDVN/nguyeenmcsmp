@@ -108,8 +108,23 @@
   .steps-bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 22px; }
   .steps-bar a { text-decoration: none; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-size: .88rem; font-weight: 600; background: var(--surface); }
   .steps-bar a:hover { color: var(--text); border-color: var(--accent); }
-  .layout { display: grid; grid-template-columns: 1.05fr 1fr; gap: 22px; align-items: start; padding-bottom: 40px; }
-  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  .page-row { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  #member { max-width: 760px; margin: 0 auto; padding-bottom: 40px; }
+  #listView, #detailView { margin-bottom: 18px; }
+  .back { margin-bottom: 14px; }
+  .modal { position: fixed; inset: 0; z-index: 50; background: rgba(4,8,16,.7); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 20px; animation: fadeIn .18s ease; }
+  .sheet { width: 100%; max-width: 620px; max-height: calc(100dvh - 40px); overflow-y: auto; background: linear-gradient(180deg, rgba(25,35,56,.98), rgba(18,26,42,.98)); border: 1px solid var(--border); border-radius: 22px; padding: 22px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.9); animation: rise .22s ease; }
+  .sheet-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom: 14px; }
+  .sheet-head h2 { font-size: 1.25rem; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rise { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (max-width: 600px) {
+    .modal { padding: 0; place-items: end stretch; }
+    .sheet { max-width: none; max-height: 92dvh; border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom,0px)); }
+    .page-row .btn { width: 100%; }
+  }
+  .view { margin-bottom: 18px; }
+  .nav a.active-view { color: var(--accent); background: var(--surface-2); }
   @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } .card { padding: 18px; border-radius: 18px; } }
 
   /* Danh sách đơn */
@@ -184,11 +199,6 @@
 <header class="topbar">
   <div class="wrap">
     <a class="brand" href="index.html"><img src="favicon.png" alt=""><span>NguyeenMC</span> SMP</a>
-    <nav class="nav" aria-label="Điều hướng">
-      <a href="#top" id="navAccount" class="on">Tài khoản</a>
-      <a href="#new" id="navNew">Gửi đơn</a>
-      <a href="#mine" id="navMine">Đơn của tôi</a>
-    </nav>
     <div class="me hidden" id="meBox">
       <span class="avatar" id="meAvatar"></span>
       <span class="me-name" id="meName"></span>
@@ -246,24 +256,32 @@
 
   <!-- Đã đăng nhập -->
   <section id="member" class="hidden">
-    <div class="page-head">
-      <div class="eyebrow">Kháng cáo</div>
-      <h1>Xin chào, <span id="greet"></span></h1>
-      <p>Gửi đơn khi bạn cho rằng quyết định xử phạt chưa đúng. Ban quản trị sẽ xem xét và phản hồi tại đây.</p>
+    <div class="page-head page-row">
+      <div>
+        <div class="eyebrow">Kháng cáo</div>
+        <h1>Đơn Kháng Cáo</h1>
+        <p>Theo dõi trạng thái các đơn của bạn và trao đổi với ban quản trị.</p>
+      </div>
+      <button class="btn primary" id="newBtn" type="button">+ Tạo Đơn Mới</button>
     </div>
 
-    <div class="layout">
-      <!-- Gửi đơn mới -->
-      <div class="card" id="new">
-        <div class="section-title">
-          <div class="num">1</div>
-          <div>
-            <h2>Gửi đơn mới</h2>
-            <p>Các mục có dấu <span style="color:var(--accent-2)">*</span> là bắt buộc.</p>
-          </div>
-        </div>
+    <div class="card" id="listView">
+      <div id="mineList" class="list"></div>
+    </div>
 
-        <form id="appealForm">
+    <div class="card hidden" id="detailView">
+      <button class="btn small ghost back" id="backBtn" type="button">← Quay lại danh sách</button>
+      <div id="detail"></div>
+    </div>
+  </section>
+
+  <div class="modal hidden" id="newModal" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="newTitle">Tạo Đơn Mới</h2>
+        <button class="btn small ghost" id="closeNew" type="button">Đóng</button>
+      </div>
+      <form id="appealForm">
           <div class="form-group">
             <h3>Thông tin người chơi</h3>
             <div class="grid-2">
@@ -322,22 +340,8 @@
           <button class="btn primary block" type="submit" id="sendBtn">Gửi kháng cáo</button>
           <p class="msg" id="appealMsg"></p>
         </form>
-      </div>
-
-      <!-- Đơn của tôi -->
-      <div class="card" id="mine">
-        <div class="section-title">
-          <div class="num">2</div>
-          <div>
-            <h2>Đơn của tôi</h2>
-            <p>Chọn một đơn để xem trạng thái và trao đổi với admin.</p>
-          </div>
-        </div>
-        <div id="mineList" class="list"></div>
-        <div id="detail" class="hidden" style="margin-top:20px"></div>
-      </div>
     </div>
-  </section>
+  </div>
 </main>
 
 <footer class="footer">
@@ -406,15 +410,42 @@ $("logoutBtn").onclick = async () => {
   onOut();
 };
 
+function showList() {
+  selectedId = null; detailKey = ""; draft = "";
+  $("detailView").classList.add("hidden");
+  $("listView").classList.remove("hidden");
+  loadMine();
+}
+
+function showDetail() {
+  $("listView").classList.add("hidden");
+  $("detailView").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openNew() {
+  $("newModal").classList.remove("hidden");
+  setTimeout(() => $("fName") && $("fName").focus(), 60);
+}
+
+function closeNew() {
+  $("newModal").classList.add("hidden");
+}
+
+$("newBtn").addEventListener("click", openNew);
+$("closeNew").addEventListener("click", closeNew);
+$("newModal").addEventListener("click", e => { if (e.target === $("newModal")) closeNew(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("newModal").classList.contains("hidden")) closeNew(); });
+$("backBtn").addEventListener("click", showList);
+
 function onIn(user) {
   me = user;
-  $("greet").textContent = user;
   $("meName").textContent = user;
   $("meAvatar").textContent = user.charAt(0).toUpperCase();
   $("meBox").classList.remove("hidden");
   $("guest").classList.add("hidden");
   $("member").classList.remove("hidden");
-  loadMine();
+  showList();
   clearInterval(timer);
   timer = setInterval(tick, 5000);
 }
@@ -440,7 +471,8 @@ $("appealForm").addEventListener("submit", async e => {
     msg.className = "msg ok";
     msg.textContent = "Đã gửi kháng cáo. Bạn có thể theo dõi trong phần “Đơn của tôi”.";
     selectedId = d.id; detailKey = "";
-    await loadMine();
+    closeNew();
+    showDetail();
     openDetail();
   } catch (err) {
     msg.className = "msg err"; msg.textContent = err.message;
@@ -480,14 +512,13 @@ $("mineList").addEventListener("click", e => {
   const b = e.target.closest(".item");
   if (!b) return;
   selectedId = b.dataset.id; detailKey = ""; draft = "";
-  loadMine();
+  showDetail();
   openDetail();
 });
 
 // ---------- Chi tiết & chat ----------
 async function openDetail() {
   if (!selectedId) return;
-  $("detail").classList.remove("hidden");
   try {
     const { appeal } = await api("/api/appeal-status", { id: selectedId });
     const key = JSON.stringify([appeal.status, appeal.note, appeal.messages.length]);
@@ -567,13 +598,6 @@ async function tick() {
   if (selectedId) openDetail();
 }
 
-// Mục điều hướng: đánh dấu đang xem phần nào
-const sections = ["top", "new", "mine"];
-window.addEventListener("scroll", () => {
-  let cur = "top";
-  sections.forEach(id => { const el = $(id === "top" ? "guest" : id); if (el && !el.classList.contains("hidden") && el.getBoundingClientRect().top < 140) cur = id; });
-  ["navAccount", "navNew", "navMine"].forEach((n, i) => $(n).classList.toggle("on", sections[i] === cur));
-}, { passive: true });
 
 // Khôi phục phiên đăng nhập khi mở lại trang
 api("/api/auth/me").then(d => { if (d.user) onIn(d.user); else onOut(); }).catch(onOut);
