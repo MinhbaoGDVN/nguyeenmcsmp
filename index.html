@@ -163,26 +163,38 @@
   .guide p + p { margin-top: 8px; }
   .warn { margin-top: 10px; padding: 10px 12px; border-left: 4px solid #ff9f1a; background: color-mix(in srgb, #ff9f1a 14%, var(--surface-2)); border-radius: 8px; color: var(--text); font-size: 0.92rem; }
   .warn strong { color: #ff9f1a; }
-  .appeal { max-width: 720px; margin: 0 auto; }
-  .appeal label { display: block; font-size: 0.9rem; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
-  .appeal input, .appeal select, .appeal textarea { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font: inherit; }
-  .appeal textarea { min-height: 110px; resize: vertical; }
-  .appeal .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 600px) { .appeal .row { grid-template-columns: 1fr; } }
+  .ap-head { text-align: center; margin-bottom: 26px; }
+  .ap-steps { display: grid; gap: 18px; max-width: 1040px; margin: 0 auto; }
+  @media (min-width: 900px) { .ap-steps { grid-template-columns: 1.15fr 1fr; align-items: start; } }
+  .ap-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px; }
+  .ap-step { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 20px; }
+  .ap-step h3 { font-size: 1.1rem; margin-bottom: 2px; }
+  .ap-step p { color: var(--muted); font-size: .92rem; }
+  .ap-num { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-family: "Space Grotesk", Inter, sans-serif; }
+  .ap-form { display: grid; gap: 12px; }
+  .ap-form label { display: block; font-size: .85rem; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+  .ap-form input, .ap-form select, .ap-form textarea { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font: inherit; transition: border-color .15s; }
+  .ap-form input:focus, .ap-form select:focus, .ap-form textarea:focus { outline: none; border-color: var(--accent); }
+  .ap-form textarea { min-height: 110px; resize: vertical; }
+  .ap-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .ap-row { grid-template-columns: 1fr; } }
+  .ap-form .btn { justify-self: start; }
+  .ap-msg, .ap-err { font-size: .9rem; margin: 0; }
+  .ap-err { color: #f87171; }
   .chat-box { margin-top: 16px; display: grid; gap: 8px; max-height: 340px; overflow-y: auto; padding: 4px; }
   .bubble { max-width: 82%; padding: 9px 12px; border-radius: 12px; font-size: .93rem; white-space: pre-wrap; word-break: break-word; }
   .bubble.player { justify-self: end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
   .bubble.admin { justify-self: start; background: var(--surface-2); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
   .bubble small { display: block; opacity: .7; font-size: .72rem; margin-bottom: 2px; }
-  .status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; margin-top: 8px; }
+  .status { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600; margin-top: 10px; }
   .status.pending { background: rgba(251,191,36,.15); color: #fbbf24; }
   .status.approved { background: rgba(52,211,153,.15); color: #34d399; }
   .status.rejected { background: rgba(248,113,113,.15); color: #f87171; }
-  .ticket { margin-top: 10px; background: var(--surface-2); border: 1px dashed var(--accent); border-radius: 10px; padding: 10px 12px; font-size: .9rem; }
+  .ticket { display: block; margin-top: 4px; background: var(--surface-2); border: 1px dashed var(--accent); border-radius: 10px; padding: 12px; font-size: .9rem; line-height: 1.7; }
   .ticket code { color: var(--accent); word-break: break-all; }
-  .reply-row { display: flex; gap: 8px; margin-top: 10px; }
-  .reply-row input { flex: 1; }
-  .appeal .note { color: var(--muted); font-size: 0.88rem; margin-top: 12px; }
+  .reply-row { display: flex; gap: 8px; margin-top: 12px; }
+  .reply-row input { flex: 1; width: auto; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font: inherit; }
+  .reply-row input:focus { outline: none; border-color: var(--accent); }
   footer { margin-top: 20px; padding: 26px 0 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.92rem; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 9%, var(--surface))); }
   .foot { display: grid; gap: 26px; text-align: left; }
   @media (min-width: 720px) { .foot { grid-template-columns: 1.4fr 1fr 1fr; align-items: start; } }
@@ -373,43 +385,42 @@
 
   <!-- APPEAL -->
   <section class="panel" id="appeal">
-    <div class="wrap appeal">
-      <h2 class="title">Kháng cáo</h2>
-      <p class="sub">Nếu bạn bị cảnh cáo, kick hoặc ban, điền form dưới đây. Admin sẽ xem và phản hồi.</p>
-      <div class="card">
-        <form id="appealForm">
-          <div class="row">
-            <div><label>Tên in-game</label><input name="name" required maxlength="32" placeholder="Ví dụ: Steve123"></div>
-            <div><label>ID / UUID (nếu có)</label><input name="uid" maxlength="64" placeholder="Có thể để trống"></div>
-          </div>
-          <div class="row">
-            <div><label>Loại xử phạt</label>
-              <select name="type" required>
-                <option value="">-- Chọn --</option>
-                <option>Cảnh cáo</option><option>Kick</option><option>Ban IP</option><option>Khác</option>
-              </select></div>
-            <div><label>Ngày bị xử phạt</label><input name="date" type="date" required></div>
-          </div>
-          <label>Lý do kháng cáo</label>
-          <textarea name="reason" required maxlength="1500" placeholder="Giải thích chuyện gì đã xảy ra và vì sao bạn cho rằng quyết định cần xem lại."></textarea>
-          <label>Bằng chứng (link ảnh/video, nếu có)</label>
-          <input name="proof" type="url" placeholder="https://...">
-          <label>Liên hệ (Discord hoặc email)</label>
-          <input name="contact" required maxlength="100" placeholder="Ví dụ: username#0000 hoặc email">
-          <div class="btns" style="margin-top:20px;justify-content:flex-start"><button class="btn primary" type="submit">Gửi kháng cáo</button></div>
-          <p class="note" id="appealMsg">Đơn sẽ được gửi tới admin. Bạn cũng có thể gửi trực tiếp trong <strong>#『❗』smp-help</strong> trên Discord.</p>
-        </form>
-      </div>
-      <div class="card" id="trackCard" style="margin-top:16px">
-        <h3>Tra cứu và chat với admin</h3>
-        <p class="note" style="margin-top:4px">Nhập mã kháng cáo và mã tra cứu bạn đã nhận khi gửi đơn.</p>
-        <div class="row" style="margin-top:8px">
-          <div><label>Mã kháng cáo</label><input id="tId" placeholder="Ví dụ: lx3k9a2b"></div>
-          <div><label>Mã tra cứu</label><input id="tToken" placeholder="Mã tra cứu"></div>
+    <div class="wrap">
+      <header class="ap-head">
+        <h2 class="title">Kháng cáo</h2>
+        <p class="sub">Bị cảnh cáo, kick hoặc ban? Làm lần lượt 2 bước bên dưới.</p>
+      </header>
+      <div class="ap-steps">
+        <div class="ap-card">
+          <div class="ap-step"><span class="ap-num">1</span><div><h3>Gửi đơn kháng cáo</h3><p>Điền đầy đủ để admin xem nhanh hơn. Sau khi gửi, bạn sẽ nhận được mã để theo dõi.</p></div></div>
+          <form id="appealForm" class="ap-form">
+            <div class="ap-row">
+              <div><label>Tên in-game *</label><input name="name" required maxlength="32" placeholder="Ví dụ: Steve123"></div>
+              <div><label>ID / UUID</label><input name="uid" maxlength="64" placeholder="Có thể bỏ trống"></div>
+            </div>
+            <div class="ap-row">
+              <div><label>Loại xử phạt *</label><select name="type" required><option value="">-- Chọn --</option><option>Cảnh cáo</option><option>Kick</option><option>Ban IP</option><option>Khác</option></select></div>
+              <div><label>Ngày bị xử phạt *</label><input name="date" type="date" required></div>
+            </div>
+            <div><label>Lý do kháng cáo *</label><textarea name="reason" required maxlength="1500" placeholder="Kể rõ chuyện gì đã xảy ra và vì sao bạn muốn xem lại quyết định."></textarea></div>
+            <div><label>Bằng chứng (link ảnh hoặc video)</label><input name="proof" type="url" placeholder="https://..."></div>
+            <div><label>Liên hệ (Discord hoặc email) *</label><input name="contact" required maxlength="100" placeholder="Ví dụ: username hoặc email"></div>
+            <button class="btn primary" type="submit">Gửi kháng cáo</button>
+            <p id="appealMsg" class="ap-msg">Đơn sẽ được gửi tới admin. Bạn cũng có thể báo trong <strong>#『❗』smp-help</strong> trên Discord.</p>
+          </form>
         </div>
-        <div class="btns" style="margin-top:14px;justify-content:flex-start"><button class="btn primary" type="button" id="trackBtn">Xem trạng thái</button></div>
-        <p id="trackErr" class="note" style="color:#f87171"></p>
+        <div class="ap-card">
+          <div class="ap-step"><span class="ap-num">2</span><div><h3>Theo dõi và chat với admin</h3><p>Nhập mã kháng cáo và mã tra cứu đã nhận ở bước 1.</p></div></div>
+          <div class="ap-form">
+          <div class="ap-row">
+            <div><label>Mã kháng cáo</label><input id="tId" placeholder="Ví dụ: lx3k9a2b"></div>
+            <div><label>Mã tra cứu</label><input id="tToken" placeholder="Mã tra cứu"></div>
+          </div>
+          <button class="btn" type="button" id="trackBtn">Xem trạng thái</button>
+          <p id="trackErr" class="ap-err"></p>
+        </div>
         <div id="trackBox"></div>
+        </div>
       </div>
     </div>
   </section>
