@@ -1,5 +1,6 @@
 import { kv } from "@vercel/kv";
 import { createSession, destroySession, getSession, hashPassword, verifyPassword } from "../lib/session.js";
+import { ADMIN_COOKIE } from "../lib/auth.js";
 
 async function register(req, res) {
   const username = String(req.body?.username || "").trim().toLowerCase();
@@ -43,6 +44,7 @@ export default async function handler(req, res) {
   if (action === "login") return login(req, res);
   if (action === "logout") {
     await destroySession(req, res);
+    await destroySession(req, res, ADMIN_COOKIE);
     return res.status(200).json({ ok: true });
   }
   return res.status(404).json({ error: "Không tìm thấy" });

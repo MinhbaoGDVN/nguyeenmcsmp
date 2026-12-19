@@ -240,13 +240,23 @@ $("logoutBtn").addEventListener("click", () => {
   $("loginView").classList.remove("hidden");
 });
 
+function authLost(e) {
+  if (!e || e.status !== 401) return false;
+  clearInterval(timer);
+  appeals = []; selectedId = null; detailKey = "";
+  $("appView").classList.add("hidden");
+  $("loginView").classList.remove("hidden");
+  $("loginErr").textContent = "Phiên đăng nhập admin đã hết hạn, vui lòng nhập lại mã.";
+  return true;
+}
+
 function showApp() {
   $("loginView").classList.add("hidden");
   $("appView").classList.remove("hidden");
   api("/api/admin/me").then(d => { if (d.name) $("whoami").textContent = "Admin: " + d.name; }).catch(() => {});
   render();
   clearInterval(timer);
-  timer = setInterval(() => fetchAll().catch(() => {}), 5000);
+  timer = setInterval(() => fetchAll().catch(authLost), 5000);
 }
 
 // ---------- Dữ liệu ----------
@@ -371,7 +381,7 @@ async function setStatus(status) {
     toast("Đã cập nhật: " + LABEL[status]);
     detailKey = "";
     await fetchAll();
-  } catch (e) { toast(e.message); }
+  } catch (e) { if (!authLost(e)) toast(e.message); }
 }
 
 async function sendReply() {
@@ -383,7 +393,7 @@ async function sendReply() {
     draft = ""; input.value = "";
     detailKey = "";
     await fetchAll();
-  } catch (e) { toast(e.message); }
+  } catch (e) { if (!authLost(e)) toast(e.message); }
 }
 
 async function removeAppeal() {
@@ -395,7 +405,7 @@ async function removeAppeal() {
     toast("Đã xoá đơn");
     selectedId = null; detailKey = ""; draft = "";
     await fetchAll();
-  } catch (e) { toast(e.message); }
+  } catch (e) { if (!authLost(e)) toast(e.message); }
 }
 
 // ---------- Sự kiện ----------

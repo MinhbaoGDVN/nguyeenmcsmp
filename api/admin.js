@@ -1,5 +1,5 @@
 import { kv } from "@vercel/kv";
-import { currentAdmin, findAdminByCode, sessionValue, loadAdmins } from "../lib/auth.js";
+import { currentAdmin, findAdminByCode, sessionValue, loadAdmins, ADMIN_COOKIE } from "../lib/auth.js";
 import { createSession } from "../lib/session.js";
 import { cleanText } from "../lib/appeals.js";
 
@@ -10,7 +10,7 @@ async function login(req, res) {
   const code = String(req.body?.code || "").trim();
   const name = code ? findAdminByCode(code) : null;
   if (!name) return res.status(401).json({ error: "Mã admin không đúng" });
-  await createSession(res, sessionValue(name));
+  await createSession(res, sessionValue(name), ADMIN_COOKIE);
   return res.status(200).json({ ok: true, name });
 }
 
