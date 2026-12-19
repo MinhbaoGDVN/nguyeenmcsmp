@@ -299,7 +299,7 @@ function renderDetail() {
 
   const msgs = (a.messages || []).map(m => `
     <div class="row ${m.from === "admin" ? "admin" : "player"}">
-      <span class="who">${m.from === "admin" ? "Admin" : "Người chơi"} · ${fmt(m.at)}</span>
+      <span class="who">${m.from === "admin" ? esc(m.by || "Admin") : "Người chơi"} · ${fmt(m.at)}</span>
       <div class="bubble">${esc(m.text)}</div>
     </div>`).join("") || '<div class="none">Chưa có tin nhắn trong đơn này.</div>';
 
@@ -321,7 +321,7 @@ function renderDetail() {
         <div><span>Ngày bị xử phạt</span><b>${esc(a.date)}</b></div>
         <div><span>Liên hệ</span><b>${esc(a.contact)}</b></div>
         <div><span>Tài khoản gửi</span><b>${esc(a.owner || "Đơn cũ, không có")}</b></div>
-        <div><span>Bằng chứng</span>${a.proof ? `<a class="link" href="${esc(a.proof)}" target="_blank" rel="noopener">Mở link</a>` : "<b>Không có</b>"}</div>
+        <div><span>Bằng chứng</span>${a.proof && /^https?:\/\//i.test(a.proof) ? `<a class="link" href="${esc(a.proof)}" target="_blank" rel="noopener">Mở link</a>` : "<b>Không có</b>"}</div>
       </div>
     </div>
 

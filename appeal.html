@@ -185,7 +185,7 @@
   <div class="wrap">
     <a class="brand" href="index.html"><img src="favicon.png" alt=""><span>NguyeenMC</span> SMP</a>
     <nav class="nav" aria-label="Điều hướng">
-      <a href="#account" id="navAccount" class="on">Tài khoản</a>
+      <a href="#top" id="navAccount" class="on">Tài khoản</a>
       <a href="#new" id="navNew">Gửi đơn</a>
       <a href="#mine" id="navMine">Đơn của tôi</a>
     </nav>
@@ -197,7 +197,7 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="top">
 
   <!-- Chưa đăng nhập -->
   <section id="guest" class="page-head">
@@ -507,7 +507,7 @@ function renderDetail(a) {
     const mine = m.from === "player";
     return `
       <div class="msg-row ${mine ? "me" : "them"}">
-        <span class="who">${mine ? "Bạn" : "Ban quản trị"} · ${fmt(m.at)}</span>
+        <span class="who">${mine ? "Bạn" : esc(m.by || "Ban quản trị")} · ${fmt(m.at)}</span>
         <div class="bubble">${esc(m.text)}</div>
       </div>`;
   }).join("") || '<div class="none">Chưa có tin nhắn. Nếu cần bổ sung thông tin, bạn có thể nhắn cho ban quản trị ở đây.</div>';
@@ -568,10 +568,10 @@ async function tick() {
 }
 
 // Mục điều hướng: đánh dấu đang xem phần nào
-const sections = ["account", "new", "mine"];
+const sections = ["top", "new", "mine"];
 window.addEventListener("scroll", () => {
-  let cur = "account";
-  sections.forEach(id => { const el = $(id === "account" ? "guest" : id); if (el && !el.classList.contains("hidden") && el.getBoundingClientRect().top < 140) cur = id; });
+  let cur = "top";
+  sections.forEach(id => { const el = $(id === "top" ? "guest" : id); if (el && !el.classList.contains("hidden") && el.getBoundingClientRect().top < 140) cur = id; });
   ["navAccount", "navNew", "navMine"].forEach((n, i) => $(n).classList.toggle("on", sections[i] === cur));
 }, { passive: true });
 

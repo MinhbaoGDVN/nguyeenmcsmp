@@ -11,6 +11,12 @@ async function create(req, res, owner) {
   if (!data.name || !data.type || !data.date || !data.reason || !data.contact) {
     return res.status(400).json({ error: "Thiếu thông tin bắt buộc" });
   }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date)) {
+    return res.status(400).json({ error: "Ngày xử phạt không hợp lệ" });
+  }
+  if (data.proof && !/^https?:\/\//i.test(data.proof)) {
+    return res.status(400).json({ error: "Link bằng chứng phải bắt đầu bằng http:// hoặc https://" });
+  }
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const appeal = { id, owner, ...data, status: "pending", note: "", messages: [], createdAt: new Date().toISOString() };
   await kv.set("appeal:" + id, appeal);

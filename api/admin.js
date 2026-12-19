@@ -34,10 +34,12 @@ async function message(req, res) {
   const id = req.body?.id;
   const text = cleanText(req.body?.text);
   if (!id || !text) return res.status(400).json({ error: "Thiếu nội dung" });
+  const by = await currentAdmin(req);
+  if (!by) return res.status(401).json({ error: "Bạn không có quyền admin" });
   const key = "appeal:" + String(id);
   const appeal = await kv.get(key);
   if (!appeal) return res.status(404).json({ error: "Không tìm thấy đơn" });
-  appeal.messages = [...(appeal.messages || []), { from: "admin", text, at: new Date().toISOString() }];
+  appeal.messages = [...(appeal.messages || []), { from: "admin", by, text, at: new Date().toISOString() }];
   await kv.set(key, appeal);
   return res.status(200).json({ ok: true });
 }
